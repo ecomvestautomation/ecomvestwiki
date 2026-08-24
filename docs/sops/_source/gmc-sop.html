@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GMC Operating System — Interactive SOP</title>
+<style>
+  :root{
+    --bg:#fbfaf7; --surface:#ffffff; --rail:#f4f2ec;
+    --ink:#1f1c17; --ink-2:#5c564b; --ink-3:#8f887a;
+    --line:#eae5da; --line-2:#ddd6c6;
+    --gold:#b08a45; --gold-2:#caa869; --gold-wash:#f7f1e3;
+    --green:#5e7a3c; --green-wash:#eef2e4;
+    --red:#b24a2e; --red-wash:#f7e6df;
+    --amber:#c08a2a; --amber-wash:#f9efd8;
+    --blue:#4a6a86; --blue-wash:#e7eef3;
+    --r:14px; --r-sm:9px;
+    --shadow:0 1px 2px rgba(31,28,23,.04), 0 6px 20px rgba(31,28,23,.05);
+    --shadow-lg:0 4px 12px rgba(31,28,23,.07), 0 20px 48px rgba(31,28,23,.07);
+    --mono:'SF Mono',ui-monospace,'DejaVu Sans Mono',Menlo,Consolas,monospace;
+    --sans:'Helvetica Neue',Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--gold-wash)}
+
+  /* ---------- Layout ---------- */
+  .app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+  @media(max-width:860px){.app{grid-template-columns:1fr}}
+
+  /* ---------- Rail ---------- */
+  .rail{background:var(--rail);border-right:1px solid var(--line-2);padding:26px 18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  @media(max-width:860px){.rail{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line-2)}}
+  .brand{font-size:11px;font-family:var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .brand-title{font-size:19px;font-weight:600;letter-spacing:-.01em;margin:5px 0 2px;line-height:1.15}
+  .brand-sub{font-size:12px;color:var(--ink-3)}
+  .rail-nav{margin-top:26px;display:flex;flex-direction:column;gap:3px}
+  @media(max-width:860px){.rail-nav{flex-direction:row;overflow-x:auto;gap:6px}}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:var(--r-sm);cursor:pointer;
+    color:var(--ink-2);border:1px solid transparent;transition:all .14s;white-space:nowrap;background:none;font:inherit;text-align:left;width:100%}
+  .nav-item:hover{background:#fff;color:var(--ink)}
+  .nav-item.active{background:#fff;color:var(--ink);border-color:var(--line-2);box-shadow:var(--shadow)}
+  .nav-item.active .ni-ic{color:var(--gold)}
+  .ni-ic{width:18px;height:18px;flex-shrink:0;color:var(--ink-3);transition:color .14s}
+  .ni-txt{font-size:14px;font-weight:500}
+  .ni-num{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--ink-3);background:var(--bg);padding:2px 6px;border-radius:99px}
+  @media(max-width:860px){.ni-num{display:none}}
+  .rail-foot{margin-top:22px;padding-top:18px;border-top:1px solid var(--line-2)}
+  @media(max-width:860px){.rail-foot{display:none}}
+  .prog-mini{font-size:11px;color:var(--ink-3);font-family:var(--mono);margin-bottom:7px;letter-spacing:.03em}
+  .prog-bar{height:6px;background:var(--line-2);border-radius:99px;overflow:hidden}
+  .prog-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold-2),var(--gold));transition:width .4s}
+  .reset{margin-top:14px;width:100%;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;color:var(--ink-3);
+    background:none;border:1px solid var(--line-2);border-radius:7px;padding:7px;cursor:pointer}
+  .reset:hover{border-color:var(--red);color:var(--red)}
+
+  /* ---------- Main ---------- */
+  .main{padding:40px 46px 90px;max-width:900px}
+  @media(max-width:860px){.main{padding:28px 20px 70px}}
+  .view{display:none;animation:fade .3s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .page-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  h1.page-h{font-size:33px;font-weight:600;letter-spacing:-.02em;margin:7px 0 10px;line-height:1.08}
+  .page-lead{font-size:16px;color:var(--ink-2);max-width:640px;line-height:1.6}
+
+  h2.sec{font-size:13px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);
+    margin:34px 0 16px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+
+  /* ---------- Foundation cards ---------- */
+  .found-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:680px){.found-grid{grid-template-columns:1fr}}
+  .found{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;box-shadow:var(--shadow);cursor:pointer;transition:all .15s}
+  .found:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+  .found.done{border-color:var(--green);background:linear-gradient(180deg,var(--green-wash),#fff)}
+  .found-top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+  .found-ic{width:34px;height:34px;border-radius:9px;background:var(--gold-wash);color:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .found.done .found-ic{background:var(--green);color:#fff}
+  .found-name{font-size:15px;font-weight:600;flex:1}
+  .found-pill{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--amber-wash);color:var(--amber);font-weight:600}
+  .found.done .found-pill{background:var(--green);color:#fff}
+  .found-desc{font-size:13px;color:var(--ink-2);line-height:1.5}
+  .found-why{font-size:12px;color:var(--ink-3);font-style:italic;margin-top:7px}
+
+  /* ---------- Payment matcher ---------- */
+  .matcher{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;box-shadow:var(--shadow);margin-top:4px}
+  .matcher-h{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+  .matcher-h .mh-ic{width:20px;height:20px;color:var(--red)}
+  .matcher-h h3{font-size:17px;font-weight:600}
+  .matcher-lead{font-size:13.5px;color:var(--ink-2);margin-bottom:18px;line-height:1.55}
+  .matcher-lead b{color:var(--red)}
+  .mfield{margin-bottom:12px}
+  .mfield label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px}
+  .mfield input{width:100%;font-family:var(--mono);font-size:13px;padding:11px 13px;border:1px solid var(--line-2);border-radius:var(--r-sm);background:var(--bg);color:var(--ink)}
+  .mfield input:focus{outline:none;border-color:var(--gold);background:#fff}
+  .match-out{margin-top:16px;padding:14px 16px;border-radius:var(--r-sm);font-size:13.5px;display:none}
+  .match-out.show{display:block}
+  .match-out.ok{background:var(--green-wash);color:var(--green);border:1px solid var(--green)}
+  .match-out.bad{background:var(--red-wash);color:var(--red);border:1px solid var(--red)}
+  .match-out.idle{background:var(--bg);color:var(--ink-3);border:1px solid var(--line-2)}
+  .match-out b{font-weight:700}
+  .diff-line{font-family:var(--mono);font-size:12px;margin-top:6px;padding-left:16px}
+  .matcher-note{font-size:12px;color:var(--ink-3);font-style:italic;margin-top:14px;line-height:1.5}
+
+  /* ---------- Timeline ---------- */
+  .timeline{display:flex;overflow-x:auto;padding:6px 0 16px;gap:0;margin-bottom:6px}
+  .tl-node{flex:0 0 auto;text-align:center;position:relative;padding:0 12px;min-width:90px}
+  .tl-node:not(:last-child)::after{content:'';position:absolute;top:11px;right:-2px;left:50%;height:2px;background:var(--line-2)}
+  .tl-dot{width:23px;height:23px;border-radius:50%;border:2px solid var(--line-2);background:#fff;margin:0 auto 6px;position:relative;z-index:1;
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--mono);color:var(--ink-3);font-weight:600}
+  .tl-dot.done{background:var(--green);border-color:var(--green);color:#fff}
+  .tl-dot.active{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-wash)}
+  .tl-when{font-family:var(--mono);font-size:9px;color:var(--ink-3);letter-spacing:.02em}
+  .tl-label{font-size:10.5px;color:var(--ink);margin-top:2px;line-height:1.2}
+
+  /* ---------- Gate timers ---------- */
+  .gates{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+  @media(max-width:680px){.gates{grid-template-columns:1fr}}
+  .gate{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:var(--r);padding:15px 17px;box-shadow:var(--shadow)}
+  .gate h4{font-size:13.5px;font-weight:600;margin-bottom:3px}
+  .gate p{font-size:12px;color:var(--ink-2);margin-bottom:10px;line-height:1.45}
+  .gate-row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .gate-row input{font-family:var(--mono);font-size:12px;padding:6px 9px;border:1px solid var(--line-2);border-radius:7px;background:var(--bg);color:var(--ink)}
+  .gate-status{font-family:var(--mono);font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px}
+  .gate-status.wait{background:var(--amber-wash);color:var(--amber)}
+  .gate-status.open{background:var(--green-wash);color:var(--green)}
+  .gate-status.none{background:var(--bg);color:var(--ink-3)}
+
+  /* ---------- Stage ---------- */
+  .stage{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:12px;box-shadow:var(--shadow);overflow:hidden}
+  .stage-head{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;user-select:none}
+  .stage-head:hover{background:var(--bg)}
+  .st-num{font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;background:var(--ink);width:32px;height:32px;border-radius:9px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .st-num.gate{background:var(--red)}
+  .st-meta{flex:1;min-width:0}
+  .st-when{font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase}
+  .st-title{font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+  .st-goal{font-size:12.5px;color:var(--ink-2);margin-top:1px}
+  .st-prog{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-align:right;flex-shrink:0}
+  .st-mini{width:50px;height:5px;background:var(--line-2);border-radius:99px;overflow:hidden;margin-top:4px}
+  .st-mini i{display:block;height:100%;background:var(--green);width:0;transition:width .3s}
+  .chev{transition:transform .25s;color:var(--ink-3);flex-shrink:0}
+  .stage.open .chev{transform:rotate(90deg)}
+  .stage-body{display:none;padding:0 20px 16px;border-top:1px solid var(--line)}
+  .stage.open .stage-body{display:block}
+  ul.tasks{list-style:none;margin:6px 0}
+  ul.tasks li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+  ul.tasks li:last-child{border-bottom:none}
+  .cb{flex-shrink:0;width:20px;height:20px;border:1.5px solid var(--line-2);border-radius:6px;cursor:pointer;margin-top:1px;
+    display:flex;align-items:center;justify-content:center;transition:all .15s;background:#fff}
+  .cb.checked{background:var(--green);border-color:var(--green)}
+  .cb svg{opacity:0;transition:opacity .15s}.cb.checked svg{opacity:1}
+  .task-txt{flex:1;font-size:14px;transition:opacity .2s}
+  .task-txt b{color:var(--ink);font-weight:600}
+  li.done .task-txt{opacity:.45;text-decoration:line-through;text-decoration-color:var(--line-2)}
+  .task-txt .note{display:block;font-size:12px;color:var(--ink-3);font-style:italic;margin-top:3px;text-decoration:none}
+  .who{display:inline-block;font-family:var(--mono);font-size:9.5px;letter-spacing:.04em;background:var(--amber-wash);color:var(--amber);padding:2px 7px;border-radius:99px;margin-left:6px}
+  .link-ref{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--gold);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+  /* ---------- callouts ---------- */
+  .note{border-radius:var(--r-sm);padding:13px 16px;margin:12px 0;font-size:13px;color:var(--ink-2);line-height:1.55;border:1px solid var(--line)}
+  .note.gold{background:var(--gold-wash);border-color:var(--gold-2)}
+  .note.red{background:var(--red-wash);border-color:var(--red)}
+  .note.green{background:var(--green-wash);border-color:var(--green)}
+  .note strong{color:var(--ink);display:block;margin-bottom:3px;font-size:12.5px}
+
+  /* ---------- Catalog risk register ---------- */
+  .audit-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:8px}
+  @media(max-width:680px){.audit-summary{grid-template-columns:repeat(2,1fr)}}
+  .sev-metric{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:all .14s}
+  .sev-metric:hover{box-shadow:var(--shadow-lg)}
+  .sev-metric.on{border-width:2px}
+  .sev-metric .sm-count{font-size:26px;font-weight:600;line-height:1}
+  .sev-metric .sm-label{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;margin-top:5px;color:var(--ink-3)}
+  .sev-metric.crit .sm-count{color:var(--red)} .sev-metric.crit.on{border-color:var(--red)}
+  .sev-metric.high .sm-count{color:var(--amber)} .sev-metric.high.on{border-color:var(--amber)}
+  .sev-metric.med .sm-count{color:var(--blue)} .sev-metric.med.on{border-color:var(--blue)}
+  .sev-metric.low .sm-count{color:var(--green)} .sev-metric.low.on{border-color:var(--green)}
+  .finding{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  .finding-head{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer}
+  .finding-head:hover{background:var(--bg)}
+  .sev-badge{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;padding:4px 9px;border-radius:6px;flex-shrink:0}
+  .sev-badge.crit{background:var(--red-wash);color:var(--red)}
+  .sev-badge.high{background:var(--amber-wash);color:var(--amber)}
+  .sev-badge.med{background:var(--blue-wash);color:var(--blue)}
+  .sev-badge.low{background:var(--green-wash);color:var(--green)}
+  .finding-title{flex:1;font-size:14.5px;font-weight:600}
+  .finding-policy{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.03em}
+  @media(max-width:680px){.finding-policy{display:none}}
+  .finding-body{display:none;padding:0 18px 16px;border-top:1px solid var(--line)}
+  .finding.open .finding-body{display:block}
+  .finding.open .finding-head .chev{transform:rotate(90deg)}
+  .fb-block{margin-top:12px}
+  .fb-block .fb-h{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:5px}
+  .fb-block p{font-size:13.5px;color:var(--ink-2);line-height:1.55}
+  .fb-block.fix p{color:var(--ink)}
+  .fb-eg{font-family:var(--mono);font-size:11.5px;background:var(--bg);border-radius:7px;padding:9px 12px;color:var(--ink-2);margin-top:5px}
+
+  /* ---------- Suspension: diagnosis ---------- */
+  .sym-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  @media(max-width:680px){.sym-grid{grid-template-columns:1fr}}
+  .sym{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:15px 17px;cursor:pointer;transition:all .15s;font:inherit;color:inherit;box-shadow:var(--shadow)}
+  .sym:hover{box-shadow:var(--shadow-lg);transform:translateY(-1px)}
+  .sym.active{border-color:var(--gold);border-left:3px solid var(--gold)}
+  .sym .st-type{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .sym .st-sym{font-size:14px;font-weight:600;margin:4px 0 3px}
+  .sym .st-tell{font-size:12px;color:var(--ink-2);line-height:1.45}
+  .diag-out{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;box-shadow:var(--shadow);display:none}
+  .diag-out.show{display:block;animation:fade .25s ease}
+  .diag-out .dtrig{font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--red);font-weight:700;margin-bottom:5px}
+  .diag-out h4{font-size:17px;font-weight:600;margin-bottom:10px}
+  .fixlist{list-style:none;margin:8px 0}
+  .fixlist li{padding:9px 0 9px 26px;position:relative;font-size:13.5px;border-bottom:1px solid var(--line);line-height:1.5}
+  .fixlist li:last-child{border-bottom:none}
+  .fixlist li::before{content:'\2192';position:absolute;left:3px;color:var(--green);font-weight:700}
+  .fixlist li b{color:var(--ink)}
+  .unlock{background:var(--green-wash);border-radius:var(--r-sm);padding:12px 15px;font-size:13px;margin-top:12px;color:var(--ink-2)}
+  .unlock b{color:var(--green)}
+
+  /* ---------- Runbook steps ---------- */
+  .path-toggle{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .path-btn{font-family:var(--sans);font-size:13px;font-weight:600;padding:9px 15px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;transition:all .14s}
+  .path-btn:hover{border-color:var(--gold)}
+  .path-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .rb-step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:17px 20px 17px 22px;margin-bottom:10px;box-shadow:var(--shadow);position:relative;border-left:3px solid var(--red)}
+  .rb-step .num{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--red);letter-spacing:.05em}
+  .rb-step h4{font-size:15px;margin:3px 0 6px;font-weight:600}
+  .rb-step p{font-size:13.5px;color:var(--ink-2);line-height:1.55}
+  .rb-step p b{color:var(--ink)}
+  .rb-step a{color:var(--gold)}
+
+  /* ---------- Snippet dropdowns ---------- */
+  details.snip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--shadow)}
+  details.snip summary{padding:14px 18px;cursor:pointer;font-weight:600;font-size:14px;list-style:none;display:flex;align-items:center;gap:10px}
+  details.snip summary::-webkit-details-marker{display:none}
+  .snip .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;font-weight:600}
+  .tag.prompt{background:var(--ink);color:#fff}
+  .tag.email{background:var(--gold);color:#fff}
+  .tag.code{background:var(--green);color:#fff}
+  .snip summary .arw{margin-left:auto;transition:transform .2s;color:var(--ink-3)}
+  details.snip[open] summary .arw{transform:rotate(90deg)}
+  .snip-body{padding:0 18px 16px}
+  .snip-desc{font-size:12.5px;color:var(--ink-2);font-style:italic;margin:2px 0 10px;line-height:1.5}
+  pre{background:#221f1a;color:#e9e2d2;border-radius:var(--r-sm);padding:15px 16px;overflow-x:auto;font-family:var(--mono);font-size:11.5px;line-height:1.55;position:relative;white-space:pre-wrap;word-break:break-word}
+  .copy{position:absolute;top:9px;right:9px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;background:rgba(255,255,255,.1);color:#e9e2d2;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:4px 9px;cursor:pointer}
+  .copy:hover{background:rgba(255,255,255,.2)} .copy.ok{background:var(--green);border-color:var(--green)}
+
+  /* tables */
+  table.data{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+  table.data th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);padding:8px 10px;border-bottom:1.5px solid var(--line-2)}
+  table.data td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.data td:first-child{font-weight:600;white-space:nowrap}
+  .swatch{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:7px;border:1px solid rgba(0,0,0,.1)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ RAIL ============ -->
+  <aside class="rail">
+    <div class="brand">Operating System</div>
+    <div class="brand-title">GMC Launch<br>& Recovery</div>
+    <div class="brand-sub">Merchant Center SOP · v3</div>
+
+    <nav class="rail-nav" id="railNav">
+      <button class="nav-item active" data-view="foundation">
+        <svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        <span class="ni-txt">Foundation</span><span class="ni-num" id="nf"></span>
+      </button>
+      <button class="nav-item" data-view="build">
+        <svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="ni-txt">Build stages</span><span class="ni-num" id="nb"></span>
+      </button>
+      <button class="nav-item" data-view="catalog">
+        <svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
+        <span class="ni-txt">Catalog audit</span><span class="ni-num" id="ncat"></span>
+      </button>
+      <button class="nav-item" data-view="suspension">
+        <svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <span class="ni-txt">Suspension</span>
+      </button>
+      <button class="nav-item" data-view="templates">
+        <svg class="ni-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v4H4zM4 12h10v8H4zM18 12h2v8h-2z"/></svg>
+        <span class="ni-txt">Templates</span><span class="ni-num" id="ntpl"></span>
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="prog-mini" id="progText">0 / 0 complete</div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+      <button class="reset" id="resetBtn">Reset all progress</button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+
+    <!-- ===== FOUNDATION ===== -->
+    <section class="view active" id="view-foundation">
+      <div class="page-eyebrow">The permanent layer</div>
+      <h1 class="page-h">Foundation</h1>
+      <p class="page-lead">These are not steps you finish and forget — they are the standing infrastructure every store must have live and must keep true. Most suspensions trace back to one of these silently breaking. The payment-profile match below is the one that fails most often, from a single typo.</p>
+
+      <h2 class="sec">Required infrastructure</h2>
+      <div class="found-grid" id="foundGrid"></div>
+
+      <h2 class="sec">Payment-profile exact-match check</h2>
+      <div class="matcher">
+        <div class="matcher-h">
+          <svg class="mh-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <h3>The single most common silent trigger</h3>
+        </div>
+        <p class="matcher-lead">Google cross-checks the paying entity + address across three places. If they don't match <b>character-for-character</b>, a Misrepresentation review can fire — and reviewers are literal, so "Block B Office" vs "Block B", or a stray postal code on one side, is enough. Paste the three sources; this flags any mismatch before Google does.</p>
+        <div class="mfield"><label>1 · Website — legal entity + address (footer / legal notice)</label><input id="mf1" placeholder="ACME TRADING LTD, 12 Example St, City 00000, Country"></div>
+        <div class="mfield"><label>2 · GMC business information</label><input id="mf2" placeholder="paste exactly as shown in Merchant Center"></div>
+        <div class="mfield"><label>3 · Google Ads payment profile (payer)</label><input id="mf3" placeholder="paste exactly as shown in Google Ads billing"></div>
+        <div class="match-out idle" id="matchOut">Fill all three fields to compare.</div>
+        <p class="matcher-note">Comparison ignores letter-case and outer spacing only. Everything else — punctuation, abbreviations, order, postal codes — must be identical. Also confirm the customer-service email in GMC is the exact same address you publish on the site (a .de vs .com mismatch has broken an appeal before).</p>
+      </div>
+    </section>
+
+    <!-- ===== BUILD ===== -->
+    <section class="view" id="view-build">
+      <div class="page-eyebrow">The linear runway</div>
+      <h1 class="page-h">Build stages</h1>
+      <p class="page-lead">Do these in order while the domain ages. Two hard waiting gates sit inside: skipping one is the top cause of suspension. Tick tasks as you go — progress saves in this browser.</p>
+
+      <div class="note gold" style="margin-top:20px"><strong>The one idea behind the whole process</strong>You build a real, accountable business first, then connect Google to it. Every suspension comes from Google deciding the store doesn't look like a real merchant. This removes every reason for that doubt before a product syncs and before an ad runs.</div>
+
+      <h2 class="sec">Timeline</h2>
+      <div class="timeline" id="timeline"></div>
+
+      <h2 class="sec">Waiting gates</h2>
+      <div class="gates">
+        <div class="gate">
+          <h4>Gate 1 — before syncing products</h4>
+          <p>GMC created → wait 5–10 days. Set the date you created the account (Stage 4).</p>
+          <div class="gate-row"><input type="date" id="g1date"><span class="gate-status none" id="g1status">no date set</span></div>
+        </div>
+        <div class="gate">
+          <h4>Gate 2 — before launching ads</h4>
+          <p>Products synced → wait 5 days. Set the date the feed finished syncing (Stage 6).</p>
+          <div class="gate-row"><input type="date" id="g2date"><span class="gate-status none" id="g2status">no date set</span></div>
+        </div>
+      </div>
+
+      <h2 class="sec">The stages</h2>
+      <div id="stages"></div>
+    </section>
+
+    <!-- ===== CATALOG AUDIT ===== -->
+    <section class="view" id="view-catalog">
+      <div class="page-eyebrow">Run this against any catalog</div>
+      <h1 class="page-h">Catalog audit</h1>
+      <p class="page-lead">A reusable risk register for scoring an active product catalog against GMC / Shopping policy — the framework we used to audit 250+ products in one store. The two critical findings are account-level suspension risks, not item disapprovals. Filter by severity, expand any finding for the fix. Generate a fresh audit on a live store with the prompt at the bottom.</p>
+
+      <h2 class="sec">Severity overview <span style="text-transform:none;letter-spacing:0;color:var(--ink-3);font-family:var(--sans);font-size:12px">— tap to filter</span></h2>
+      <div class="audit-summary" id="auditSummary"></div>
+      <div id="findings" style="margin-top:14px"></div>
+
+      <h2 class="sec">Generate a fresh audit</h2>
+      <div id="auditPrompt"></div>
+    </section>
+
+    <!-- ===== SUSPENSION ===== -->
+    <section class="view" id="view-suspension">
+      <div class="page-eyebrow">When it happens — and it will, once</div>
+      <h1 class="page-h">Suspension recovery</h1>
+      <p class="page-lead">A Misrepresentation suspension is expected the first time ads go live — every account, every time. It's Google verifying the payment profile and owner identity, not a real problem. Reinstatement has come in under 4 days. Step 1 is diagnosis: real recoveries each turned on a different concrete trigger.</p>
+
+      <h2 class="sec">1 · Diagnose the trigger</h2>
+      <div class="sym-grid" id="symGrid"></div>
+      <div class="diag-out" id="diagOut"></div>
+
+      <h2 class="sec">2 · File the appeal — pick the path</h2>
+      <div class="note gold"><strong>The first misrep is fast. Every one after it is not.</strong>The very first misrep is pure identity verification — you can submit it quickly with the simultaneous method. Any <b>recurring</b> misrep means Google found something real: it must be studied, fixed, recrawled and confirmed before you appeal, or you burn the attempt.</div>
+      <div class="path-toggle" id="pathToggle">
+        <button class="path-btn active" data-path="first">First misrep — quick submit</button>
+        <button class="path-btn" data-path="recur">Recurring misrep — the studied path</button>
+      </div>
+      <div class="note red" id="pathNote" style="margin-top:12px"></div>
+      <div id="runbook" style="margin-top:12px"></div>
+
+      <h2 class="sec">3 · Evidence pack — the five screenshots</h2>
+      <div class="note green" style="margin-bottom:0"><strong>Attach all five to the appeal letter</strong>
+        1 · <b>Trustpilot</b> — the review page / badge showing the score · 2 · <b>ScamAdviser</b> — the positive trust score · 3 · <b>Google Ads payment profile</b> — the payer entity + address · 4 · <b>GMC business information</b> — the business details (verified & claimed) · 5 · <b>A website page showing the legal detail</b> — entity, address, contact visible on-page.
+        <span style="display:block;margin-top:8px;color:var(--ink-3);font-style:italic">Screenshots 3 and 4 must show the entity + address matching character-for-character (use the Foundation checker first).</span>
+      </div>
+
+      <h2 class="sec">4 · Appeal message & letter</h2>
+      <div class="note gold"><strong>The letter, the message and the page-build templates all live in the Templates tab</strong>Use the full appeal-letter template (with the five exhibit slots), the worked example, or the blank message — plus the Claude prompts to generate them. <span class="link-ref" data-goto="templates">→ open Templates</span></div>
+
+      <div class="note red" style="margin-top:16px"><strong>Never resubmit during a cool-down</strong>Each rejected appeal in a cool-down can push the unlock date back 7–30 days, and repeated attempts can escalate to a "Circumventing Systems" review that removes the button entirely. Expect periodic re-reviews at spend thresholds and when adding markets; budget ~2–3 days of friction per quarter. Each appeal gets faster because the documentation pack is permanent.</div>
+    </section>
+
+    <!-- ===== TEMPLATES ===== -->
+    <section class="view" id="view-templates">
+      <div class="page-eyebrow">Copy, fill, ship</div>
+      <h1 class="page-h">Templates</h1>
+      <p class="page-lead">Every reusable artifact in one place. Appeal materials for a suspension; page-build templates for the store. Fill the [BRACKETS], or hand the matching Claude prompt the store's specifics and let it draft.</p>
+
+      <h2 class="sec">Appeal — letter</h2>
+      <div id="tplLetter"></div>
+
+      <h2 class="sec">Appeal — message</h2>
+      <div id="tplMessage"></div>
+
+      <h2 class="sec">Appeal — Claude generators</h2>
+      <div id="tplGen"></div>
+
+      <h2 class="sec">Store pages — page-build prompt</h2>
+      <div id="tplPages"></div>
+
+      <h2 class="sec">Store pages — About (full Liquid template)</h2>
+      <div id="tplAbout"></div>
+
+      <h2 class="sec">Store pages — Terms of Service (full Liquid template)</h2>
+      <div id="tplTos"></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ==================== DATA ==================== */
+const FOUNDATION=[
+  {name:"Google & YouTube app",why:"The clean link path",
+   desc:"Create the GMC account <b>via the Google & YouTube app</b> on Shopify — never standalone. This keeps the store↔GMC link clean and is what starts the Gate 1 clock.",},
+  {name:"Microsoft Clarity",why:"See what the reviewer sees",
+   desc:"Session recordings + heatmaps to diagnose store-side funnel problems — and to <b>watch Google's own reviewer visit</b> (a circled element = a flag; a hover = just a presence check). <b>Reviewer sessions almost always come from India, Philippines, Malaysia, Portugal, Spain or Brazil</b> — filter for those geographies to spot the review and read the clues about what to fix.",},
+  {name:"Google Search Console",why:"Catch crawl issues first",
+   desc:"Connect and verify it to catch anything a crawl could read as misrepresentation <b>before the reviewer does</b>. Check <b>Links → Crawl report</b> to see what the AdsBot crawler is actually fetching, and fix every 404 / bad redirect it surfaces. Also the tool you use to <b>request a recrawl</b> after fixing a recurring misrep.",},
+  {name:"Payment-profile exact match",why:"One typo breaks it",
+   desc:"The paying entity + address must be <b>character-for-character identical</b> across the website, GMC business info, and the Google Ads payer. Verify with the checker below.",},
+];
+
+const STAGES=[
+  {n:"0",title:"Foundations",when:"≈ 3 months out",gate:false,goal:"The four things every later stage assumes.",
+   tasks:[
+     {t:"<b>Register and park the domain now.</b> Must be 3+ months old at launch — a fresh domain is the single strongest suspension trigger."},
+     {t:"<b>Lock the legal entity.</b> Store identity vs brand/IP entity, disclosed identically on About, Contact, footer and every policy page — the reviewer cross-checks all of them."},
+     {t:"<b>Prepare the fulfilment proof.</b> Have the 3PL/warehouse agreement ready as PDF. Strongest single piece of appeal evidence — proves a real operation, not dropshipping."},
+     {t:"<b>Turn on SSL.</b> HTTPS live across the whole site."},
+   ]},
+  {n:"1",title:"Build the store",when:"While domain ages",gate:false,goal:"Every legal & trust page live, in both locations, localized.",
+   tasks:[
+     {t:"Build all required pages: Payment, Legal Notice, Shipping, Returns & Refunds, Terms, Contact, Privacy, Warranty, FAQ, Withdrawal form.",note:"Localize each to target-country law (e.g. Poland: RODO, rękojmia, UODO/UOKiK)."},
+     {t:"Publish each page in <b>BOTH</b> locations: rich localized <b>/pages/</b> version (nav + footer) AND native <b>/policies/</b> entry (checkout-linked)."},
+     {t:"Header: support email as clickable mailto: on every page. Footer: payment icons matching real methods, clickable address → Maps, Trustpilot + ≥2 socials."},
+     {t:"Reassurance bar links each claim to its policy (Delivery→Shipping, etc). Every legal page: clickable company details + tel: + mailto: + m.me live chat."},
+     {t:"<b>No trailing \".\" after the legal entity line, emails, or phone numbers.</b> A full stop stuck to the end (\"...Country.\" / \"info@store.com.\" / \"+1 234 5678.\") stops the crawler parsing the value cleanly — leave these with no punctuation after them.",note:"Applies wherever the legal detail is crawlable: footer, legal notice, contact page."},
+     {t:"Newsletter form: add the exact monthly-contact + unsubscribe consent line directly under it."},
+     {t:"<b>About Us</b> — pure storytelling from the TRUE founding story (invent nothing), founder-anonymous, with entity + manufacturing-origin ops section (misrep insurance).",note:"Prompts in the annexes / Suspension generators."},
+   ]},
+  {n:"2",title:"Build the catalog",when:"While domain ages",gate:false,goal:"A complete, honest catalog with unique imagery and correct feed data.",
+   tasks:[
+     {t:"<b>≥5 products per category</b>, every category in the menu. No thin or orphan collections."},
+     {t:"<b>Style descriptors in titles</b> (e.g. \"japandi\", \"bauhaus\", \"wabi sabi\") so the query matches — missing style words = impressions but zero clicks.",note:"See the Catalog audit tab for the full title-hygiene rules."},
+     {t:"<b>Every product image must be unique, and hosted on your own store.</b> A reverse-image search showing the same product sold elsewhere is normal for sourced goods — but the <b>exact same image file must not appear on another live store</b>, and <b>no image may be hotlinked from an external source</b> (an image URL pointing off your own domain/CDN). Rename each file to a descriptive slug and set natural ALT text.",note:"External/duplicate images are a misrepresentation risk — it happened on a general store where images traced straight back to the supplier's site."},
+     {t:"Display <b>\"In Stock\"</b>; <b>no scarcity/urgency</b> anywhere; shipping times at checkout consistent with policy; payment methods exactly as stated."},
+     {t:"Set Google metafields: Condition (auto \"new\"), Age/Gender (apparel only), Color & Material (home goods), GTIN/MPN/identifier_exists, variant-level metafields."},
+     {t:"<b>Run the Catalog audit</b> before syncing — clear every Critical/High finding.",link:"catalog"},
+   ]},
+  {n:"3",title:"Trust & analytics",when:"Finish before Day 0",gate:false,goal:"External trust signals live; the two monitoring tools verified.",
+   tasks:[
+     {t:"Trustpilot logo in footer (clickable), 2–3 reviews live. <b>Stop at ~3 seeded reviews</b> (clusters trip detection; gift mentions signal incentivisation) then switch to Shopify's automatic post-purchase invitation flow."},
+     {t:"≥2 social pages (Facebook + Instagram), each ≥500 followers and ≥6 posts, linked in footer. ScamAdviser verified with a positive score."},
+     {t:"Confirm the two Foundation tools are live and verified: Microsoft Clarity + Google Search Console.",link:"foundation"},
+   ]},
+  {n:"4",title:"Create GMC, then STOP",when:"Day 0",gate:false,goal:"An account that exists and is cleanly linked — nothing more.",
+   tasks:[
+     {t:"Connect the Google & YouTube app; create the GMC account <b>via that app</b> (not standalone)."},
+     {t:"<b>STOP.</b> Do NOT push products. Do NOT finish setup. This starts the Gate 1 clock — set the date in the Gate 1 timer above.",note:"Set your Gate 1 date in the Waiting gates section."},
+   ]},
+  {n:"5",title:"Configure & verify",when:"Days 0–10 · GATE 1",gate:true,goal:"Everything configurable without a live feed is done, and the crawl is clean.",
+   tasks:[
+     {t:"Set the GMC <b>Shipping</b> and <b>Returns</b> policies — mirror the on-site policy pages exactly (times, cut-off, DDP, costs)."},
+     {t:"Check Search Console daily — fix every 404/redirect; review the AdsBot crawl for misrep flags."},
+     {t:"Connect Google Ads to GMC and <b>verify the Google Ads profile</b> (business/identity verification)."},
+     {t:"<b>Confirm the payment-profile exact match</b> across website / GMC / Google Ads payer — one typo breaks it.",link:"foundation"},
+     {t:"<b>Deactivate Free Listings.</b> Products reach \"Approved\" for Shopping Ads noticeably faster. Re-enable only later (after 7–14 clean days) or temporarily during a misrep appeal.",note:"The GMC Request Review button stays clickable — at the first misrep you press it at the same moment you submit the appeal form (see Suspension)."},
+     {t:"<b>Wait the full window.</b> Don't shortcut the 5–10 days — let the account settle and the crawl come back clean before any products exist to be judged."},
+   ]},
+  {n:"6",title:"Sync products",when:"≈ Day 10",gate:false,goal:"Products in the feed and approved for Shopping.",
+   tasks:[
+     {t:"Start syncing; set the Gate 2 date once fully synced.",note:"Set your Gate 2 date in the Waiting gates section."},
+     {t:"Clear feed-level disapprovals as they surface (missing GTIN/MPN, image, price, etc)."},
+     {t:"<b>If a Misrepresentation suspension hits</b> — expected the first time. Go to the Suspension tab.",link:"suspension"},
+   ]},
+  {n:"7",title:"Final clean",when:"Days 10–15 · GATE 2",gate:true,goal:"A spotless store. DO NOT run ads yet.",
+   tasks:[
+     {t:"Re-check Search Console — inspect the AdsBot crawler again; fix any remaining 404s."},
+     {t:"Remove every template placeholder; confirm all content is unique (AI-generated fine, never boilerplate)."},
+     {t:"Keep monitoring Clarity + Search Console daily."},
+   ]},
+  {n:"8",title:"Launch",when:"≈ Day 15",gate:false,goal:"Ads live on conservative settings; the first misrep cleared.",
+   tasks:[
+     {t:"Launch <b>Standard Shopping</b> (not Performance Max): Maximize Clicks + $0.45 max-CPC cap."},
+     {t:"<b>Budget: $5–$20/day, no more.</b> $20 is already high — Google can overspend against the daily cap, and spend that runs too high on a fresh account triggers a reviewer to come and inspect the store. Starting at $5/day is the safest profile.",note:"Keep it low deliberately; this is the data-gathering phase, not scaling."},
+     {t:"<b>Expect the first Misrepresentation review — 100% of the time.</b> Run the Suspension flow; watch the reviewer in Clarity.",link:"suspension"},
+   ]},
+  {n:"9",title:"No-touch, then controlled scaling",when:"Day 15 onward",gate:false,goal:"Build trust and gather data first, then grow slowly and cautiously.",
+   tasks:[
+     {t:"<b>Keep the budget low, as it is.</b> If you started at $5/day, a 10–20% increase every 3 days is possible — but only after 7 days with no issues. Account is under heightened age-based scrutiny in its first 30–60 days."},
+     {t:"<b>Change nothing else for at least 30 days</b> — no bid changes beyond the slow budget step above, no new keywords, no creative swaps. Every \"fix\" resets learning and destroys the low-CPC advantage."},
+     {t:"After 30 days, read the data: low CTR = an image problem; impressions-no-clicks = a title problem; CPC drifting below cap with rising clicks = healthy."},
+     {t:"<b>After 30 days — adding products:</b> add them <b>the right way</b>, exactly as you built the original catalog (unique own-hosted images, clean titles, correct metafields, In Stock, no scarcity).",link:"catalog"},
+     {t:"<b>After 30 days — one change at a time.</b> Don't stack big changes together (e.g. adding 1,000 products AND adding scarcity at once). Budget can be increased, but pace it.",note:"Cautious, sequential changes — Google reads a sudden burst of activity as risk."},
+     {t:"<b>Product-add cadence:</b> only ~10 products/week for the first 3–4 weeks, then slowly step up — ~20 the next week, ~30 the week after, and so on."},
+     {t:"<b>Scarcity / urgency:</b> some people online say it can be added after 4–6 weeks — <b>we haven't tested this ourselves.</b> If you add it, keep tracking the Google reviewer in Clarity closely once it's live.",note:"Until then the store stays scarcity-free (Stage 2 rule)."},
+   ]},
+];
+
+const FINDINGS=[
+  {sev:"crit",title:"Active products showing zero or negative inventory",policy:"Inaccurate availability",
+   desc:"Almost every active product is served as in-stock while inventory is zero or negative. This is an account-level suspension risk, not an item disapproval — a classic \"inaccurate availability\" / Misrepresentation trigger.",
+   eg:"Products marked active + in-stock with on-hand quantity of 0 or below.",
+   fix:"Sync live inventory between Shopify and Merchant Center. Only serve items with real, positive stock; set out-of-stock items to unavailable rather than leaving them active."},
+  {sev:"crit",title:"Promotional text baked into product titles",policy:"Promotional text in title",
+   desc:"Discount and offer language is embedded directly in most product titles. Google disapproves promo text in the title field across the catalog — another broad Misrepresentation / disapproval driver.",
+   eg:"\"50% OFF …\", \"1+1 Free\", \"[Last day discount]\", \"BUY 1 GET 1 FREE\" inside the title.",
+   fix:"Strip all promotional language from titles. Put the product's real descriptive name + style descriptor in the title; move any offer to a promotion/sale price field, not the title."},
+  {sev:"high",title:"Animated-GIF or text-overlaid primary images",policy:"Image quality / promotional overlay",
+   desc:"Primary images use animated GIFs or carry text/graphic overlays (badges, price stickers). Shopping wants a clean primary product image with no promotional overlay.",
+   eg:"Primary image is a looping GIF, or has a \"SALE\" burst / price badge burned in.",
+   fix:"Set a clean, static, overlay-free primary image for every product. Keep lifestyle/animated variants as secondary images only."},
+  {sev:"high",title:"Permanent scarcity / urgency wording",policy:"Misrepresentation — false urgency",
+   desc:"Persistent \"only X left\" / countdown pressure that never resolves reads as manufactured urgency — a trust/misrep negative we deliberately avoid.",
+   eg:"\"Only 2 left!\" shown permanently regardless of real stock; always-on countdown timers.",
+   fix:"Remove countdown timers and fixed scarcity claims. If stock is genuinely low, let real inventory drive it — never a static claim."},
+  {sev:"med",title:"Mixed-language feed content",policy:"Feed localization",
+   desc:"The feed mixes languages (e.g. German and Dutch) inconsistently, which confuses the target-market match and reads as a poorly localized store.",
+   eg:"Some titles/descriptions in German, others in Dutch, in one target market.",
+   fix:"Pick one language per target market and make titles, descriptions and the feed consistent with it and with the storefront."},
+  {sev:"med",title:"Missing SKUs / GTINs and blank product types",policy:"Feed data quality",
+   desc:"Identifiers and product-type/category fields are missing on many items, weakening the feed and risking item disapprovals and poor matching.",
+   eg:"Blank GTIN/MPN, empty product_type, no google_product_category.",
+   fix:"Populate GTIN/MPN (or set identifier_exists correctly), fill product type and Google product category on every item."},
+  {sev:"med",title:"Unsubstantiated health / beauty claims",policy:"Misrepresentation — unverified claims",
+   desc:"Some listings make health or beauty claims that can't be substantiated — a Misrepresentation risk in regulated categories.",
+   eg:"\"cures\", \"clinically proven\", medical-benefit language without evidence.",
+   fix:"Remove or soften unverifiable claims; keep only factual, defensible product statements."},
+  {sev:"low",title:"Non-product 'insurance' SKU with 100 price variants",policy:"Feed hygiene / non-product listings",
+   desc:"A generic add-on 'insurance' item exists with ~100 arbitrary price variants and large negative inventory. Service/add-on SKUs aren't valid retail products for Shopping and shouldn't be in the feed.",
+   eg:"\"Premium insurance\" — 100 variants, prices like *3.95, inventory −3470.",
+   fix:"Exclude add-on / insurance / service SKUs from the Merchant Center feed via an excluded_destination rule or a custom-label filter."},
+];
+
+const DIAG=[
+  {type:"General store",sym:"Off-site redirect, broken links, or stray symbols in URLs",
+   tell:"Reviewer flags site behaviour, not products. Announcement bar or link redirecting to an external unrelated site; broken links; a ™/® baked into product URLs.",
+   trigger:"Site-behaviour misrepresentation",
+   fixes:[
+     "<b>Remove any off-site redirect</b> — banners/links that send visitors to an external or unrelated domain. All navigation must stay on your own domain. This is the heaviest item: off-site redirects from ad traffic sit close to the core of Misrepresentation.",
+     "<b>Fix every broken link</b> so each resolves to a working page.",
+     "<b>Clean the product URLs</b> — strip ™/® or other symbols so URLs are plain and consistent.",
+     "<b>Resync the catalogue</b> so the feed carries only clean URLs, each resolving to a matching page.",
+     "Clear catalogue-level hygiene too (see Catalog audit): no active zero/negative-inventory items, no promo text in titles, exclude add-on SKUs.",
+   ],
+   unlock:"What worked: removing the external redirect + resync, identity kept verified and consistent. Keep the redirect fix present but as one of several — don't overplay it as THE cause."},
+  {type:"Leather-goods store",sym:"Identity fine on-site, but the Ads payer ≠ GMC business info",
+   tell:"Store looks legitimate, policies present — but the paying entity/address on the Google Ads payment profile differs from the Merchant Center business info.",
+   trigger:"Payment-profile mismatch",
+   fixes:[
+     "<b>Align the Google Ads payment profile with the GMC business info</b> — same legal entity, same address. This was the single lever that unlocked reinstatement.",
+     "<b>Make the match exact, not close</b> — identical strings, same formatting. Use the Foundation checker to catch any drift.",
+     "Pre-appeal, clean the feed: add missing images, remove unverifiable material claims (e.g. \"leather\"/\"waterproof\" where untrue), replace generic titles, add missing gender/size, fix any price outlier.",
+   ],
+   unlock:"What worked: the payment-profile alignment was the concrete, reviewer-verifiable fix. When it matched, reinstatement went through. Document the match with screenshots of both the GMC business info and the Ads payer."},
+  {type:"Fashion store",sym:"Weak trust — hard-to-find contact, missing local legal page, policy gaps",
+   tell:"Reviewer can't easily reach the business; missing Impressum (DE) or equivalent; policies inconsistent with GMC; a contact email that can't be selected, or a different email in GMC than the one you point to.",
+   trigger:"Trust & transparency gap",
+   fixes:[
+     "<b>Add the local mandatory legal page</b> (Impressum / equivalent) visible in the footer.",
+     "<b>Put full contact details prominently in the footer</b> and on socials: address, phone, email, contact form. Make the email selectable/clickable.",
+     "<b>Make every policy visible and consistent</b> with GMC settings and local consumer law.",
+     "<b>Fix email consistency:</b> the email in GMC business info must be the exact address you point the reviewer to (no .de vs .com mismatch).",
+     "Rebuild to a cleaner mobile-optimised design; link socials; set up live inventory sync; confirm SSL and complete GMC business info.",
+   ],
+   unlock:"What worked: a rebuild making contact + local legal + policy consistency obvious. Caution — a non-selectable email is a real fix but rarely the sole trigger, so keep catalogue cleanup and identity consistency prominent too."},
+  {type:"Travel / accessories store",sym:"Broad misrep with a verified entity — remediation appeal",
+   tell:"Suspension is broad; identity already verified and claimed. The path is a good-faith remediation appeal listing concrete fixes + a resync, without over-claiming a cause Google didn't confirm.",
+   trigger:"Broad misrepresentation — remediation appeal",
+   fixes:[
+     "<b>List the concrete fixes</b> (broken links, off-site redirect, URL hygiene, policy/contact clarity) and the catalogue <b>resync</b>.",
+     "Phrase it as <b>\"corrected the issues we identified\"</b> — not \"the suspension was caused by X\".",
+     "Keep the <b>identity line short and factual</b>: paying entity, verified advertiser identity, Verified and Claimed.",
+     "Attach the evidence package with screenshots.",
+   ],
+   unlock:"What worked: a tight ~1000-char remediation message leading with the fixes, identity as a one-line closer, never over-claiming the cause. Build it with the generator below."},
+];
+
+const PATHS={
+  first:{
+    note:"<strong>The timing is the method — form and GMC button fire together</strong>Generate the full proof letter, submit the appeal form under \"still Under Review\", and <b>at the exact same moment, click the Request Review button in Merchant Center.</b> Together, not one then the other.",
+    steps:[
+      {h:"Ads go live — the misrep fires automatically.",p:"The <b>very first</b> Misrepresentation review triggers on its own the moment ads start. It's pure identity verification — expected on every account, not a real problem. Don't change anything reactively."},
+      {h:"Generate the full appeal letter with all proofs.",p:"Build the formatted evidence document (generator below) with the five exhibit screenshots — Trustpilot, ScamAdviser, Google Ads payment profile, GMC business info, and a website page showing the legal detail — plus the identity-consistency table, framed as good-faith remediation."},
+      {h:"Open the appeal link and attach the doc + message.",p:"Go to the appeal form, attach the evidence document, paste the ~1000-char appeal message, and select the reason: <b>\"I have requested review recently and my Merchant Center account is still Under Review.\"</b>"},
+      {h:"Submit the form and click the GMC appeal button at the SAME moment.",p:"<b>At the exact moment you submit the form, click the Request Review button inside Merchant Center.</b> The two fire together. Then watch the reviewer's visit in Clarity — filter for India / Philippines / Malaysia / Portugal / Spain / Brazil sessions (a circled element = a flag; a hover = just a presence check)."},
+    ]},
+  recur:{
+    note:"<strong>Do NOT quick-submit a recurring misrep</strong>A second (or later) misrep means Google found something real. Appealing before you've studied, fixed and let the recrawl complete just burns the attempt and risks a longer cool-down. Work the six steps in order.",
+    steps:[
+      {h:"1 · Study what the reviewer flagged.",p:"Watch the Clarity reviewing sessions — filter for <b>India, Philippines, Malaysia, Portugal, Spain, Brazil</b>, the geographies the reviewers come from. A circled/highlighted element is likely what they flagged; a hover is just a presence check. Cross-check with <b>Search Console → Links → Crawl report</b> to see what the AdsBot crawler actually fetched."},
+      {h:"2 · Fix the real issue.",p:"Remediate whatever the session + crawl report point to — the actual on-site or feed problem, not a guess. Confirm the fix is live on the crawlable page."},
+      {h:"3 · Submit the site to recrawl in Search Console.",p:"Request indexing / recrawl of the fixed URLs in Search Console so Google refetches the corrected pages."},
+      {h:"4 · Wait 48–72h for the crawl to complete.",p:"Give the recrawl time to finish before doing anything else. Appealing on a stale crawl means the reviewer still sees the old, broken version."},
+      {h:"5 · Appeal via the link first — request manual support.",p:"Use the appeal link to open a manual support request first, rather than firing the in-account button blind. This gets a human lane and confirms the case is being handled manually."},
+      {h:"6 · Once confirmed, submit manually.",p:"Only after manual support confirms — then submit the appeal (letter + message + the five screenshots). By now the recrawl shows the fixed site, so the evidence and the live crawl agree."},
+    ]},
+};
+
+const TPL_LETTER=[
+  {tag:"email",title:"Full appeal letter template (with 5 exhibit slots)",
+   desc:"The formatted evidence letter we attach to the appeal. Fill the brackets; place your five screenshots at the marked exhibit slots. Keep the identity strings identical to GMC and the Ads payer.",
+   body:`GOOGLE MERCHANT CENTER — MISREPRESENTATION APPEAL
+[STORE]  ·  [domain]  ·  Merchant Center ID [MC ID]
+Prepared [date]  ·  Target market: [country]  ·  Currency: [currency]
+
+1 · SUMMARY
+We have reviewed the account against the Misrepresentation policy and
+corrected the issues we identified. Our business identity is verified and
+consistent across the website, Merchant Center and Google Ads, and the
+store is Verified and Claimed. We respectfully request a re-review.
+
+2 · WHAT WE CORRECTED
+  Issue                          →  Fix
+  [issue 1, most-impactful]      →  [fix 1]
+  [issue 2]                      →  [fix 2]
+  [issue 3]                      →  [fix 3]
+  Catalogue                      →  Resynced; feed carries only clean URLs,
+                                    each resolving to a matching page.
+
+3 · IDENTITY CONSISTENCY (must match character-for-character)
+  Source                     Entity + address
+  Website legal detail       [ENTITY, address — no trailing "."]
+  GMC business information    [ENTITY, address — identical]
+  Google Ads payer profile    [ENTITY, address — identical]
+  Contact email              [email — identical in GMC and on-site, no "."]
+
+4 · EXHIBITS (screenshots attached)
+  Exhibit 1 — Trustpilot: review page / badge showing the score.
+      [ PASTE TRUSTPILOT SCREENSHOT ]
+  Exhibit 2 — ScamAdviser: positive trust score.
+      [ PASTE SCAMADVISER SCREENSHOT ]
+  Exhibit 3 — Google Ads payment profile: payer entity + address.
+      [ PASTE GOOGLE ADS PAYMENT PROFILE SCREENSHOT ]
+  Exhibit 4 — GMC business information: business details, verified & claimed.
+      [ PASTE GMC BUSINESS INFO SCREENSHOT ]
+  Exhibit 5 — Website legal detail: entity, address and contact on-page.
+      [ PASTE WEBSITE LEGAL-DETAIL PAGE SCREENSHOT ]
+
+[Name] — [ENTITY] ([store])
+[contact email — no trailing "."]`},
+  {tag:"email",title:"Worked example — filled with placeholder data",
+   desc:"The same letter with example values, so the structure is unambiguous. Replace with your real data; note the deliberate absence of any period after the entity line, email and phone.",
+   body:`GOOGLE MERCHANT CENTER — MISREPRESENTATION APPEAL
+Northlane Goods  ·  northlanegoods.com  ·  Merchant Center ID 512-334-9981
+Prepared 12 March 2026  ·  Target market: Germany  ·  Currency: EUR
+
+1 · SUMMARY
+We have reviewed the account against the Misrepresentation policy and
+corrected the issues we identified. Our business identity is verified and
+consistent across the website, Merchant Center and Google Ads, and the
+store is Verified and Claimed. We respectfully request a re-review.
+
+2 · WHAT WE CORRECTED
+  Issue                          →  Fix
+  Announcement bar redirected     →  Removed; all navigation stays on
+  to an external site                northlanegoods.com
+  Broken links in footer          →  All links now resolve to live pages
+  ™ symbol in product URLs        →  URLs cleaned and resynced
+  Catalogue                       →  Resynced; feed carries only clean URLs
+
+3 · IDENTITY CONSISTENCY
+  Source                     Entity + address
+  Website legal detail       Northlane Trading Ltd, 14 Harbour Rd, Berlin 10115, Germany
+  GMC business information    Northlane Trading Ltd, 14 Harbour Rd, Berlin 10115, Germany
+  Google Ads payer profile    Northlane Trading Ltd, 14 Harbour Rd, Berlin 10115, Germany
+  Contact email              support@northlanegoods.com
+
+4 · EXHIBITS (screenshots attached)
+  Exhibit 1 — Trustpilot: TrustScore 4.2 on the review page.
+      [ PASTE TRUSTPILOT SCREENSHOT ]
+  Exhibit 2 — ScamAdviser: 87/100 trust score.
+      [ PASTE SCAMADVISER SCREENSHOT ]
+  Exhibit 3 — Google Ads payment profile: Northlane Trading Ltd, 14 Harbour Rd.
+      [ PASTE GOOGLE ADS PAYMENT PROFILE SCREENSHOT ]
+  Exhibit 4 — GMC business information: verified & claimed.
+      [ PASTE GMC BUSINESS INFO SCREENSHOT ]
+  Exhibit 5 — Website legal notice page showing entity + address + contact.
+      [ PASTE WEBSITE LEGAL-DETAIL PAGE SCREENSHOT ]
+
+Jonas Weber — Northlane Trading Ltd (Northlane Goods)
+support@northlanegoods.com`},
+];
+
+const TPL_MESSAGE=[
+  {tag:"email",title:"Blank reusable appeal message (~1000 chars)",
+   desc:"The short remediation message you paste into the appeal form. Keep ~1000 chars, fixes first, identity as a one-line closer.",
+   body:`Subject: Misrepresentation review — corrected — <domain> (MC <ID>)
+
+Hello,
+
+Re: Merchant Center <ID>, <domain>. We reviewed the site and corrected
+the issues we identified.
+
+The fixes: (1) <most-impactful fix>; (2) <second fix>; (3) <third fix>.
+We then resynced the catalogue with Merchant Center, so the feed now
+carries only <clean state>, each item resolving to a matching page.
+
+Our identity remains verified and consistent: the paying entity is
+<ENTITY, reg/profile ID, country>, advertiser identity verified by Google,
+and the store is Verified and Claimed. The Google Ads payer details match
+the Merchant Center business information exactly.
+
+Evidence package with screenshots attached.
+
+<Name> — <ENTITY> (<store>)
+<contact email>`},
+];
+
+const TPL_GEN=[
+  {tag:"prompt",title:"Claude prompt — generate the ~1000-char appeal message",
+   desc:"Fill the brackets and paste into Claude. Produces the short remediation message you attach to the appeal form.",
+   body:`Write a Google Merchant Center Misrepresentation appeal FORM MESSAGE for
+[STORE], targeting [COUNTRY]. Hard limit ~1000 characters.
+
+Context you must use:
+- Legal / paying entity: [ENTITY, reg no, address]. Identity is verified;
+  the store is Verified and Claimed.
+- The concrete issues we FIXED (real ones, most-important first):
+  [e.g. removed an external redirect; fixed broken links; cleaned symbols
+  from product URLs; added local legal page; made contact details +
+  selectable email prominent; policies consistent with GMC and local law;
+  catalogue resynced; live inventory sync].
+- Payment profile: Google Ads payer matches GMC business info exactly.
+
+Rules:
+- Lead with the fixes, most-impactful first (an off-site redirect fix, if
+  present, is heaviest — keep it as one of several, not overplayed).
+- Say "we corrected the issues we identified", NOT "the suspension was
+  caused by X" — good-faith remediation, never over-claim a cause.
+- Identity = ONE short closing line (entity, verified, claimed).
+- End: "Evidence package with screenshots attached." + signatory.
+- Plain, matter-of-fact tone. No gush, no emojis. Output the message only.`},
+  {tag:"prompt",title:"Claude prompt — build the full appeal letter (with screenshots)",
+   desc:"Produces the formatted DOCX letter with the five numbered exhibits, the way we build the store appeal packages.",
+   body:`Build a full Google Merchant Center Misrepresentation APPEAL LETTER for
+[STORE] as a polished DOCX, with numbered exhibit screenshots.
+
+Identity / entity: [ENTITY, reg no, address, country]. Advertiser identity
+verified by Google; store Verified and Claimed.
+Suspension trigger (best guess): [site-behaviour / payment-profile mismatch
+/ trust & transparency gap / broad misrepresentation].
+
+Structure:
+1. Short opening — acknowledge the review, state we've corrected the issues.
+2. Before/after summary table — one row per fixed issue (issue -> fix).
+3. Consistency table proving identity: GMC business info vs Google Ads payer
+   MATCH EXACTLY (same entity, address, email).
+4. Numbered exhibits with one-line captions, referencing the five
+   screenshots I will provide:
+   - Trustpilot (review page / badge with score)
+   - ScamAdviser (positive trust score)
+   - Google Ads payment profile (payer entity + address)
+   - GMC business information (verified, claimed)
+   - A website page showing the legal detail (entity, address, contact)
+
+Rules:
+- The Google Ads payer (exhibit 3) and GMC business info (exhibit 4) must
+  match EXACTLY — same entity, address, email. If a screenshot shows a
+  different value than the letter, FLAG it and tell me to fix it in GMC
+  before submitting (e.g. .de vs .com email mismatch).
+- Confirm the on-page legal detail has NO trailing "." after the entity
+  line, emails or phone numbers (the crawler can't parse them otherwise).
+- Make identity strings identical across GMC and Ads (reviewers are literal).
+- Don't over-claim the cause; frame as remediation.
+- Ask me to confirm each factual claim before finalising.
+Wait for my screenshots, then place and caption them.`},
+];
+
+const TPL_PAGES=[
+  {tag:"prompt",title:"/pages/ version — rich, localized Liquid page",
+   desc:"The branded, on-brand page linked in nav + footer. Resolves at /pages/[slug] (EN) and /[locale]/pages/[slug].",
+   body:`Build the /pages/ version of [PAGE] for [BRAND], targeting [COUNTRY], as a
+bilingual Shopify Liquid page template (the rich, on-brand page).
+- Start with {% layout 'theme' %}.
+- Locale-branch the body: {% case request.locale.iso_code %}
+  {% when '[xx]' %} ...localized... {% else %} ...English... {% endcase %}.
+  Put shared CSS/JS OUTSIDE the case block.
+- Localize to [COUNTRY] law in native legal terms (e.g. Poland: RODO,
+  rękojmia, UODO/UOKiK, Dyrektywa in WE format, "art. 6 ust. 1 lit. b").
+- Design system + unique CSS class prefix (no collisions).
+- Structure: dark hero with pills -> entity strip -> sticky numbered
+  sidebar nav -> card/grid -> footer.
+- Clickable company details: tel: phone, mailto: email, m.me live chat.
+  NO trailing "." after the entity line, email or phone (crawler parsing).
+- Full copy-paste .liquid file, no diffs.`},
+];
+
+
+const TPL_ABOUT=[
+  {tag:"code",title:"About Us — full Liquid page template",
+   desc:"Complete, copy-paste /pages/ Liquid template with the same design system. Every store-specific value is a [PLACEHOLDER] — replace with the real brand/entity/domain. No trailing period after entity line, email or phone.",
+   body:`{% layout 'theme' %}
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .au-page { font-family: inherit; color: #1a1a1a;  letter-spacing: -0.3px; line-height: 1.6; background: white;}
+
+  /* -- HERO -- */
+  .au-hero { background: #111111; padding: 72px 48px 64px; text-align: center; position: relative; overflow: hidden; }
+  .au-hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; border-radius: 50%; border: 1px solid rgba(229,224,216,0.07); }
+  .au-hero::after  { content: ''; position: absolute; bottom: -60px; left: -60px; width: 240px; height: 240px; border-radius: 50%; border: 1px solid rgba(229,224,216,0.04); }
+  .au-hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 20px; position: relative; }
+  .au-hero h1 { font-size: clamp(36px,6vw,60px); font-weight: 200; color: #E5E0D8; letter-spacing: -1.5px; margin: 0 0 12px; line-height: 1.05; position: relative; }
+  .au-hero h1 em { font-style: italic; color: #E5E0D8; }
+  .au-hero-sub { font-size: 16px; color: rgba(229,224,216,0.5); margin: 0 0 40px; line-height: 1.65; max-width: 580px; margin-left: auto; margin-right: auto; position: relative; }
+  .au-pills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; }
+  .au-pill { background: rgba(229,224,216,0.09); border: 1px solid rgba(229,224,216,0.2); color: #E5E0D8; font-size: 12px; padding: 6px 16px; border-radius: 6px; font-weight: 500; }
+
+  /* -- LAYOUT -- */
+  .au-layout { display: grid; grid-template-columns: 220px 1fr; gap: 0; max-width: 1200px; margin: 0 auto; align-items: start; }
+
+  /* -- SIDEBAR NAV -- */
+  .au-nav { position: sticky; top: 24px; padding: 40px 24px 40px 40px; border-right: 1px solid #e0e0e0; }
+  .au-nav-label { font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #8a96a4; margin: 0 0 16px; }
+  .au-nav a { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #6b7280; text-decoration: none; padding: 7px 0 7px 12px; margin-left: -12px; border-left: 2px solid transparent; transition: color .15s, border-color .15s; line-height: 1.4; }
+  .au-nav a:hover, .au-nav a.active { color: #111111; border-color: #111111; }
+  .au-nav-num { font-size: 10px; font-weight: 700; color: #111111; min-width: 18px; flex-shrink: 0; }
+
+  /* -- CONTENT -- */
+  .au-content { padding: 48px 48px 80px 52px; }
+
+  /* -- SECTION -- */
+  .au-section { margin-bottom: 64px; scroll-margin-top: 32px; }
+  .au-section + .au-section { padding-top: 56px; border-top: 1px solid #e0e0e0; }
+  .au-section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .au-section-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #111111; background: #e8e8e8; padding: 4px 10px; border-radius: 4px; flex-shrink: 0; }
+  .au-section h2 { font-size: 20px; font-weight: 600; color: #111111; margin: 0; letter-spacing: -0.5px; }
+  .au-lead { font-size: 15px; color: #3a3a3a; line-height: 1.75; margin: 0 0 24px; }
+  .au-body { font-size: 14px; color: #4a4a4a; line-height: 1.85; margin: 0 0 16px; }
+  .au-body:last-child { margin-bottom: 0; }
+
+  /* -- BLOCKQUOTE / MISSION -- */
+  .au-blockquote { border-left: 3px solid #111111; padding: 18px 24px; background: #f0f0f0; border-radius: 0 8px 8px 0; margin: 0 0 20px; }
+  .au-blockquote p { font-size: 15px; font-style: italic; color: #1a1a1a; line-height: 1.75; margin: 0; font-weight: 400; }
+  .au-blockquote cite { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #6b7280; margin-top: 10px; font-style: normal; }
+
+  /* -- DARK CARD -- */
+  .au-dark { background: #111111; border-radius: 10px; padding: 32px; margin-bottom: 16px; }
+  .au-dark-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 12px; }
+  .au-dark h3 { font-size: 20px; font-weight: 300; color: #E5E0D8; margin: 0 0 16px; line-height: 1.35; letter-spacing: -0.5px; }
+  .au-dark h3 em { font-style: italic; color: #E5E0D8; }
+  .au-dark p { font-size: 14px; color: rgba(229,224,216,0.6); line-height: 1.8; margin: 0 0 16px; }
+  .au-dark p:last-child { margin-bottom: 0; }
+  .au-dark-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .au-dark-box { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 16px 18px; }
+  .au-dark-box-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 8px; }
+  .au-dark-box p { font-size: 13px; color: rgba(229,224,216,0.55); margin: 0; line-height: 1.65; }
+
+  /* -- CATEGORY GRID -- */
+  .au-cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .au-cat-card { background: #f0f0f0; border-radius: 10px; padding: 20px 18px; display: flex; flex-direction: column; gap: 6px; transition: background .15s; }
+  .au-cat-card:hover { background: #e4e4e4; }
+  .au-cat-emoji { font-size: 26px; line-height: 1; }
+  .au-cat-name { font-size: 13px; font-weight: 700; color: #111111; letter-spacing: -0.2px; }
+  .au-cat-desc { font-size: 12px; color: #6b7280; line-height: 1.55; }
+
+  /* -- CARDS -- */
+  .au-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .au-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .au-card { border-radius: 10px; padding: 24px; }
+  .au-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin: 0 0 12px; }
+  .au-card h4 { font-size: 16px; font-weight: 600; color: #111111; margin: 0 0 8px; letter-spacing: -0.3px; }
+  .au-card p { font-size: 13.5px; color: #4a4a4a; margin: 0; line-height: 1.7; }
+  .au-card.grey   { background: #f0f0f0; } .au-card.grey   .au-card-label { color: #111111; }
+  .au-card.dark   { background: #111111; } .au-card.dark   .au-card-label { color: #E5E0D8; }
+  .au-card.dark h4 { color: #E5E0D8; }    .au-card.dark p  { color: rgba(229,224,216,0.6); }
+  .au-card.green  { background: #dcfce7; } .au-card.green  .au-card-label { color: #166534; }
+  .au-card.blue   { background: #dbeafe; } .au-card.blue   .au-card-label { color: #1e40af; }
+
+  /* -- CHECK ITEMS -- */
+  .au-item { font-size: 13.5px; color: #1a1a1a; margin: 0 0 10px; line-height: 1.65; padding-left: 22px; position: relative; }
+  .au-item:last-child { margin-bottom: 0; }
+  .au-item .au-icon { position: absolute; left: 0; font-weight: 700; top: 0; }
+  .au-item .au-icon.green  { color: #22c55e; }
+  .au-item .au-icon.blue   { color: #3b82f6; }
+  .au-item .au-icon.bullet { color: #111111; }
+
+  /* -- INFO BOXES -- */
+  .au-info { border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
+  .au-info:last-child { margin-bottom: 0; }
+  .au-info-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin: 0 0 8px; }
+  .au-info p { font-size: 14px; line-height: 1.75; margin: 0; color: #1a1a1a; }
+  .au-info.grey   { background: #f0f0f0; }
+  .au-info.green  { background: #dcfce7; }
+  .au-info.blue   { background: #dbeafe; }
+
+  /* -- STAT ROW -- */
+  .au-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: #111111; border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+  .au-stat { padding: 24px 20px; text-align: center; border-right: 1px solid rgba(229,224,216,0.10); }
+  .au-stat:last-child { border-right: none; }
+  .au-stat-num  { font-size: 28px; font-weight: 200; color: #E5E0D8; letter-spacing: -1px; display: block; line-height: 1; margin-bottom: 6px; }
+  .au-stat-label { font-size: 10px; font-weight: 600; color: rgba(229,224,216,0.4); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* -- GREEN BENEFITS CARD -- */
+  .au-benefits { background: #dcfce7; border-radius: 10px; padding: 28px 28px 24px; margin-bottom: 16px; }
+  .au-benefits-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #166534; margin: 0 0 18px; }
+
+  /* -- VALUE CARDS -- */
+  .au-value-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .au-value-card { background: #f0f0f0; border-radius: 10px; padding: 24px; }
+  .au-value-icon { font-size: 24px; margin-bottom: 12px; display: block; }
+  .au-value-title { font-size: 15px; font-weight: 700; color: #111111; margin: 0 0 8px; letter-spacing: -0.3px; }
+  .au-value-body { font-size: 13.5px; color: #4a4a4a; line-height: 1.7; margin: 0; }
+
+  /* -- CONTACT CARD -- */
+  .au-contact-card { background: #111111; border-radius: 10px; padding: 32px; }
+  .au-contact-card-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 12px; }
+  .au-contact-card h3 { font-size: 22px; font-weight: 300; color: #E5E0D8; margin: 0 0 8px; letter-spacing: -0.5px; }
+  .au-contact-card p { font-size: 14px; color: rgba(229,224,216,0.5); margin: 0 0 24px; line-height: 1.65; }
+  .au-contact-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .au-contact-btn { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16); color: #E5E0D8; font-size: 13.5px; font-weight: 600; padding: 12px 22px; border-radius: 8px; text-decoration: none; transition: background .15s; }
+  .au-contact-btn:hover { background: rgba(255,255,255,0.18); }
+  .au-contact-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .au-contact-box { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 14px 16px; }
+  .au-contact-box-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 6px; }
+  .au-contact-box p { font-size: 13px; color: rgba(229,224,216,0.55); margin: 0; line-height: 1.6; }
+
+  /* -- PAGE FOOTER -- */
+  .au-footer { background: #111111; border-top: 1px solid #222222; padding: 28px 48px; text-align: center; }
+  .au-footer p { margin: 0 0 4px; }
+  .au-footer p:last-child { margin: 0; }
+
+  /* -- RESPONSIVE -- */
+  @media (max-width: 900px) {
+    .au-layout { grid-template-columns: 1fr; }
+    .au-nav { display: none; }
+    .au-content { padding: 32px 24px 64px; }
+    .au-hero { padding: 56px 24px 48px; }
+    .au-grid-2 { grid-template-columns: 1fr; }
+    .au-grid-3 { grid-template-columns: 1fr; }
+    .au-cat-grid { grid-template-columns: 1fr 1fr; }
+    .au-value-grid { grid-template-columns: 1fr; }
+    .au-dark-grid { grid-template-columns: 1fr; }
+    .au-stats { grid-template-columns: 1fr 1fr; }
+    .au-stat { border-right: none; border-bottom: 1px solid rgba(229,224,216,0.10); }
+    .au-stat:last-child { border-bottom: none; }
+    .au-contact-detail { grid-template-columns: 1fr; }
+    .au-footer { padding: 24px; }
+  }
+  @media (max-width: 540px) {
+    .au-cat-grid { grid-template-columns: 1fr; }
+    .au-stats { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="au-page">
+  <div class="au-hero">
+    <p class="au-hero-eyebrow">Who we are</p>
+    <h1>About <em>Us</em></h1>
+    <p class="au-hero-sub"><em>[ONE-LINE PROMISE].</em> [HERO SUBTEXT: the frustration you solve, in one or two sentences.]</p>
+    <div class="au-pills">
+      <span class="au-pill">[PILL 1]</span>
+      <span class="au-pill">[PILL 2]</span>
+      <span class="au-pill">[PILL 3]</span>
+      <span class="au-pill">[PILL 4]</span>
+    </div>
+  </div>
+
+  <div class="au-layout">
+    <nav class="au-nav" aria-label="About sections">
+      <p class="au-nav-label">On this page</p>
+      <a href="#our-story"><span class="au-nav-num">01</span> Our Story</a>
+      <a href="#what-we-offer"><span class="au-nav-num">02</span> What We Curate</a>
+      <a href="#why-brand"><span class="au-nav-num">03</span> Our Philosophy</a>
+      <a href="#our-values"><span class="au-nav-num">04</span> Our Values</a>
+      <a href="#our-commitment"><span class="au-nav-num">05</span> Ownership &amp; Structure</a>
+      <a href="#contact"><span class="au-nav-num">06</span> Contact &amp; Community</a>
+    </nav>
+
+    <div class="au-content">
+      <!-- 01 -->
+      <div class="au-section" id="our-story">
+        <div class="au-section-header"><span class="au-section-tag">01</span><h2>Our Story</h2></div>
+        <div class="au-dark">
+          <p class="au-dark-eyebrow">Why [BRAND] exists</p>
+          <h3>[ONE-LINE POSITIONING with <em>emphasis</em>.]</h3>
+          <p>[ORIGIN PARAGRAPH 1 — the real founding frustration, told plainly.]</p>
+          <p>[ORIGIN PARAGRAPH 2 — what you do about it.]</p>
+          <p>[ORIGIN PARAGRAPH 3 — the range / promise.]</p>
+          <div class="au-dark-grid">
+            <div class="au-dark-box"><p class="au-dark-box-label">Our mission</p><p>[MISSION — one sentence.]</p></div>
+            <div class="au-dark-box"><p class="au-dark-box-label">How we do it</p><p>[METHOD — one sentence.]</p></div>
+          </div>
+        </div>
+        <div class="au-blockquote">
+          <p>&ldquo;[PULL QUOTE — the brand belief in one line.]&rdquo;</p>
+          <cite>The [BRAND] Team</cite>
+        </div>
+        <div class="au-stats">
+          <div class="au-stat"><span class="au-stat-num">[STAT1]</span><span class="au-stat-label">[LABEL1]</span></div>
+          <div class="au-stat"><span class="au-stat-num">[STAT2]</span><span class="au-stat-label">[LABEL2]</span></div>
+          <div class="au-stat"><span class="au-stat-num">[STAT3]</span><span class="au-stat-label">[LABEL3]</span></div>
+          <div class="au-stat"><span class="au-stat-num">[STAT4]</span><span class="au-stat-label">[LABEL4]</span></div>
+        </div>
+        <p class="au-body">We operate as [ENTITY], registered in [CITY], [STATE], [structure sentence — how management + supply chain fit together].</p>
+      </div>
+
+      <!-- 02 -->
+      <div class="au-section" id="what-we-offer">
+        <div class="au-section-header"><span class="au-section-tag">02</span><h2>What We Curate</h2></div>
+        <p class="au-lead">[LEAD — one or two sentences on the breadth of what you carry.]</p>
+        <p class="au-body">[BODY — how you curate, and the standard you hold.]</p>
+        <div class="au-cat-grid">
+          <div class="au-cat-card"><span class="au-cat-emoji">&#128717;</span><span class="au-cat-name">[CATEGORY 1]</span><span class="au-cat-desc">[one line]</span></div>
+          <div class="au-cat-card"><span class="au-cat-emoji">&#127968;</span><span class="au-cat-name">[CATEGORY 2]</span><span class="au-cat-desc">[one line]</span></div>
+          <div class="au-cat-card"><span class="au-cat-emoji">&#128132;</span><span class="au-cat-name">[CATEGORY 3]</span><span class="au-cat-desc">[one line]</span></div>
+          <div class="au-cat-card" style="background:#111111;"><span class="au-cat-emoji">&#10024;</span><span class="au-cat-name" style="color:#E5E0D8;">And much more&hellip;</span><span class="au-cat-desc" style="color:rgba(229,224,216,0.55);">[expansion note]</span></div>
+        </div>
+        <div class="au-info grey">
+          <p class="au-info-label" style="color:#111111;">How we choose what we carry</p>
+          <p>[THREE-CRITERIA paragraph — quality, value, relevance.]</p>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="au-section" id="why-brand">
+        <div class="au-section-header"><span class="au-section-tag">03</span><h2>Our Philosophy</h2></div>
+        <p class="au-lead">[LEAD — the two commitments behind everything you do.]</p>
+        <div class="au-grid-2" style="margin-bottom:16px;">
+          <div class="au-card grey"><p class="au-card-label">Pillar One</p><h4>[PILLAR 1 TITLE]</h4><p>[pillar 1 body]</p></div>
+          <div class="au-card grey"><p class="au-card-label">Pillar Two</p><h4>[PILLAR 2 TITLE]</h4><p>[pillar 2 body]</p></div>
+        </div>
+        <div class="au-benefits">
+          <p class="au-benefits-label">The [BRAND] promise, in practice</p>
+          <p class="au-item"><span class="au-icon green">&#10003;</span> <strong>[Benefit 1]</strong></p>
+          <p class="au-item"><span class="au-icon green">&#10003;</span> <strong>[Benefit 2]</strong></p>
+          <p class="au-item"><span class="au-icon green">&#10003;</span> <strong>[Benefit 3]</strong></p>
+        </div>
+        <div class="au-info blue">
+          <p class="au-info-label" style="color:#1e40af;">Why fair pricing matters</p>
+          <p>[PRICING EXPLANATION paragraph.]</p>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="au-section" id="our-values">
+        <div class="au-section-header"><span class="au-section-tag">04</span><h2>Our Values</h2></div>
+        <p class="au-lead">[LEAD — who the brand is built for and the energy behind it.]</p>
+        <div class="au-value-grid">
+          <div class="au-value-card"><span class="au-value-icon">&#128293;</span><p class="au-value-title">[VALUE 1]</p><p class="au-value-body">[body]</p></div>
+          <div class="au-value-card"><span class="au-value-icon">&#127775;</span><p class="au-value-title">[VALUE 2]</p><p class="au-value-body">[body]</p></div>
+          <div class="au-value-card"><span class="au-value-icon">&#128155;</span><p class="au-value-title">[VALUE 3]</p><p class="au-value-body">[body]</p></div>
+          <div class="au-value-card"><span class="au-value-icon">&#128270;</span><p class="au-value-title">[VALUE 4]</p><p class="au-value-body">[body]</p></div>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="au-section" id="our-commitment">
+        <div class="au-section-header"><span class="au-section-tag">05</span><h2>Ownership &amp; Structure</h2></div>
+        <p class="au-lead">[LEAD — who stands behind the storefront.]</p>
+        <div class="au-dark" style="margin-bottom:16px;">
+          <p class="au-dark-eyebrow">Who&rsquo;s behind [BRAND]</p>
+          <h3>[BRAND] is operated by <em>[ENTITY]</em>, a [STATE]-registered company.</h3>
+          <p>[STRUCTURE paragraph — management + supply chain + accountability.]</p>
+          <div class="au-dark-grid">
+            <div class="au-dark-box"><p class="au-dark-box-label">Management</p><p>[where operations are managed from]</p></div>
+            <div class="au-dark-box"><p class="au-dark-box-label">Supply chains</p><p>[sourcing network note]</p></div>
+            <div class="au-dark-box"><p class="au-dark-box-label">Compliant marketing</p><p>[claims + pricing comply with applicable law]</p></div>
+            <div class="au-dark-box"><p class="au-dark-box-label">No deceptive practices</p><p>[no drip pricing, fake reviews, false scarcity]</p></div>
+          </div>
+        </div>
+        <div class="au-info blue">
+          <p class="au-info-label" style="color:#1e40af;">A note on our legal entity</p>
+          <p>[BRAND] is operated by <strong>[ENTITY]</strong>, a [STATE]-registered entity, at <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a>. [Closing accountability sentence]</p>
+        </div>
+        <div class="au-info green" style="margin-top:0;">
+          <p class="au-info-label" style="color:#166534;">Our return &amp; satisfaction commitment</p>
+          <p>[RETURN COMMITMENT paragraph — window, no restocking fee, how you make it right.]</p>
+        </div>
+      </div>
+
+      <!-- 06 -->
+      <div class="au-section" id="contact">
+        <div class="au-section-header"><span class="au-section-tag">06</span><h2>Contact &amp; Community</h2></div>
+        <p class="au-lead">[LEAD — invite contact, mention socials.]</p>
+        <div class="au-contact-card">
+          <p class="au-contact-card-eyebrow">Get in touch with [BRAND]</p>
+          <h3>Talk directly with our team.</h3>
+          <p>[Support hours + response-time note.]</p>
+          <div class="au-contact-row">
+            <a href="mailto:[EMAIL]" class="au-contact-btn">&#9993;&nbsp; [EMAIL]</a>
+            <a href="tel:[PHONE_TEL]" class="au-contact-btn">&#9990;&nbsp; [PHONE]</a>
+            <a href="[PINTEREST_URL]" target="_blank" rel="noopener" class="au-contact-btn">&#128204;&nbsp; Pinterest</a>
+            <a href="[FACEBOOK_URL]" target="_blank" rel="noopener" class="au-contact-btn">&#128101;&nbsp; Facebook</a>
+          </div>
+          <div class="au-contact-detail">
+            <div class="au-contact-box"><p class="au-contact-box-label">Registered business address</p><p>[ENTITY]<br>[ADDRESS_LINE1]<br>[ADDRESS_LINE2]<br>[COUNTRY]</p></div>
+            <div class="au-contact-box"><p class="au-contact-box-label">Support hours &amp; response times</p><p>[hours + response note]</p></div>
+          </div>
+        </div>
+        <div class="au-info grey" style="margin-top:16px;">
+          <p class="au-info-label" style="color:#111111;">Stay in the loop</p>
+          <p>Follow <strong>[SOCIAL_HANDLE]</strong> on <a href="[PINTEREST_URL]" target="_blank" rel="noopener" style="color:#111111; font-weight:700; text-decoration:none; border-bottom:1px solid #111111;">Pinterest</a> or <a href="[FACEBOOK_URL]" target="_blank" rel="noopener" style="color:#111111; font-weight:700; text-decoration:none; border-bottom:1px solid #111111;">Facebook</a>. Read real reviews on <a href="[TRUSTPILOT_URL]" target="_blank" rel="noopener" style="color:#111111; font-weight:700; text-decoration:none; border-bottom:1px solid #111111;">Trustpilot</a>. Or email us directly at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:700; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="au-footer">
+    <p style="font-size:12px; font-weight:600; color:#E5E0D8;">&copy; [YEAR] [BRAND], [ENTITY]</p>
+    <p style="font-size:11.5px; color:rgba(229,224,216,0.55);"><a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a></p>
+    <p style="font-size:11.5px; color:rgba(229,224,216,0.4);"><a href="tel:[PHONE_TEL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">Tel: [PHONE]</a> &nbsp;&middot;&nbsp; <a href="mailto:[EMAIL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[EMAIL]</a> &nbsp;&middot;&nbsp; [DOMAIN]</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.au-nav a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  var sections = document.querySelectorAll('.au-section');
+  var navLinks = document.querySelectorAll('.au-nav a');
+  window.addEventListener('scroll', function() {
+    var scrollY = window.scrollY + 80;
+    sections.forEach(function(section) {
+      if (section.offsetTop <= scrollY && section.offsetTop + section.offsetHeight > scrollY) {
+        navLinks.forEach(function(l) { l.classList.remove('active'); });
+        var active = document.querySelector('.au-nav a[href="#' + section.id + '"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  });
+<\/script>`},
+];
+
+const TPL_TOS=[
+  {tag:"code",title:"Terms of Service — full Liquid page template",
+   desc:"Complete, copy-paste /pages/ Liquid template. Placeholders for entity, address, state, dates, payment methods, delivery/return windows. Adapt the jurisdiction and consumer-law references to the target market.",
+   body:`{% layout 'theme' %}
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tos-page { font-family: inherit; color: #1a1a1a;  letter-spacing: -0.3px; line-height: 1.6; background: white;}
+  .tos-hero { background: #111111; padding: 64px 48px 56px; text-align: center; position: relative; overflow: hidden; }
+  .tos-hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; border-radius: 50%; border: 1px solid rgba(229,224,216,0.07); }
+  .tos-hero::after  { content: ''; position: absolute; bottom: -60px; left: -60px; width: 240px; height: 240px; border-radius: 50%; border: 1px solid rgba(229,224,216,0.04); }
+  .tos-hero h1 { font-size: clamp(32px,5vw,52px); font-weight: 200; color: #E5E0D8; letter-spacing: -1px; margin: 0 0 10px; line-height: 1.1; position: relative; }
+  .tos-hero h1 em { font-style: italic; color: #E5E0D8; }
+  .tos-hero-meta { font-size: 13px; color: rgba(229,224,216,0.4); margin: 0 0 36px; letter-spacing: 0.02em; position: relative; }
+  .tos-pills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; }
+  .tos-pill { background: rgba(229,224,216,0.09); border: 1px solid rgba(229,224,216,0.20); color: #E5E0D8; font-size: 12px; padding: 6px 14px; border-radius: 6px; font-weight: 500; }
+  .tos-entity-strip { background: #f0f0f0; border-bottom: 1px solid #e0e0e0; padding: 16px 48px; font-size: 12.5px; color: #555555; line-height: 1.7; }
+  .tos-entity-strip strong { color: #111111; font-weight: 600; }
+  .tos-layout { display: grid; grid-template-columns: 220px 1fr; gap: 0; max-width: 1200px; margin: 0 auto; align-items: start; }
+  .tos-nav { position: sticky; top: 24px; padding: 40px 24px 40px 40px; border-right: 1px solid #e0e0e0; }
+  .tos-nav-label { font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #999999; margin: 0 0 16px; }
+  .tos-nav a { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #666666; text-decoration: none; padding: 7px 0 7px 12px; margin-left: -12px; border-left: 2px solid transparent; transition: color .15s, border-color .15s; line-height: 1.4; }
+  .tos-nav a:hover, .tos-nav a.active { color: #111111; border-color: #111111; }
+  .tos-nav-num { font-size: 10px; font-weight: 700; color: #111111; min-width: 18px; flex-shrink: 0; }
+  .tos-content { padding: 48px 48px 80px 52px; }
+  .tos-section { margin-bottom: 64px; scroll-margin-top: 32px; }
+  .tos-section + .tos-section { padding-top: 56px; border-top: 1px solid #e0e0e0; }
+  .tos-section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .tos-section-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #111111; background: #f0f0f0; padding: 4px 10px; border-radius: 4px; flex-shrink: 0; }
+  .tos-section h2 { font-size: 20px; font-weight: 600; color: #111111; margin: 0; letter-spacing: -0.5px; }
+  .tos-lead { font-size: 15px; color: #333333; line-height: 1.75; margin: 0 0 24px; }
+  .tos-body { font-size: 14px; color: #4a4a4a; line-height: 1.85; margin: 0 0 16px; }
+  .tos-body:last-child { margin-bottom: 0; }
+  .tos-def-table { border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+  .tos-def-head { display: grid; grid-template-columns: 160px 1fr; background: #111111; padding: 10px 16px; gap: 16px; }
+  .tos-def-head span { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(229,224,216,0.5); }
+  .tos-def-row { display: grid; grid-template-columns: 160px 1fr; padding: 12px 16px; border-bottom: 1px solid #e0e0e0; background: #ffffff; gap: 16px; align-items: start; }
+  .tos-def-row:nth-child(even) { background: #f6f6f6; }
+  .tos-def-row:last-child { border-bottom: none; }
+  .tos-def-term { font-size: 13px; font-weight: 600; color: #111111; line-height: 1.5; }
+  .tos-def-meaning { font-size: 13px; color: #4a4a4a; line-height: 1.65; }
+  .tos-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .tos-card { border-radius: 10px; padding: 20px; }
+  .tos-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin: 0 0 14px; }
+  .tos-card.grey   { background: #f0f0f0; } .tos-card.grey   .tos-card-label { color: #111111; }
+  .tos-card.light  { background: #f0f0f0; } .tos-card.light  .tos-card-label { color: #111111; }
+  .tos-card.green  { background: #dcfce7; } .tos-card.green  .tos-card-label { color: #15803d; }
+  .tos-card.red    { background: #fee2e2; } .tos-card.red    .tos-card-label { color: #b91c1c; }
+  .tos-card.blue   { background: #dbeafe; } .tos-card.blue   .tos-card-label { color: #1d4ed8; }
+  .tos-card.yellow { background: #fef9c3; } .tos-card.yellow .tos-card-label { color: #854d0e; }
+  .tos-item { font-size: 13.5px; color: #1a1a1a; margin: 0 0 10px; line-height: 1.6; padding-left: 20px; position: relative; }
+  .tos-item:last-child { margin-bottom: 0; }
+  .tos-item .tos-icon { position: absolute; left: 0; font-weight: 700; top: 0; }
+  .tos-item .tos-icon.green  { color: #22c55e; }
+  .tos-item .tos-icon.red    { color: #ef4444; }
+  .tos-item .tos-icon.bullet { color: #111111; }
+  .tos-info { border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+  .tos-info:last-child { margin-bottom: 0; }
+  .tos-info-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin: 0 0 6px; }
+  .tos-info p { font-size: 13.5px; line-height: 1.65; margin: 0; color: #1a1a1a; }
+  .tos-info.grey   { background: #f0f0f0; }
+  .tos-info.yellow { background: #fef9c3; }
+  .tos-info.blue   { background: #dbeafe; }
+  .tos-dark { background: #111111; border-radius: 10px; padding: 28px; margin-bottom: 16px; }
+  .tos-dark-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 10px; }
+  .tos-dark h3 { font-size: 17px; font-weight: 500; color: #E5E0D8; margin: 0 0 12px; line-height: 1.4; letter-spacing: -0.3px; }
+  .tos-dark p { font-size: 13.5px; color: rgba(229,224,216,0.6); line-height: 1.7; margin: 0 0 16px; }
+  .tos-dark p:last-child { margin-bottom: 0; }
+  .tos-dark-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .tos-dark-box { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 14px 16px; }
+  .tos-dark-box-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 6px; }
+  .tos-dark-box p { font-size: 13px; color: rgba(229,224,216,0.55); margin: 0; line-height: 1.6; }
+  .tos-alert { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.28); border-radius: 8px; padding: 14px 16px; }
+  .tos-alert p { font-size: 13px; color: #fca5a5; margin: 0; line-height: 1.65; }
+  .tos-alert strong { color: #fecaca; }
+  .tos-entity-card { background: #111111; border-radius: 10px; padding: 24px 28px; margin-bottom: 16px; }
+  .tos-entity-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 10px; }
+  .tos-entity-card-name { font-size: 16px; font-weight: 600; color: #E5E0D8; margin: 0 0 10px; }
+  .tos-entity-card-row { font-size: 13px; color: rgba(229,224,216,0.5); line-height: 1.9; margin: 0; }
+  .tos-contact { border-top: 1px solid #e0e0e0; padding-top: 40px; text-align: center; }
+  .tos-contact h3 { font-size: 22px; font-weight: 300; color: #111111; margin: 0 0 8px; letter-spacing: -0.5px; }
+  .tos-contact p { font-size: 14px; color: #666666; margin: 0 0 20px; line-height: 1.65; }
+  .tos-contact-btn { display: inline-block; background: #111111; color: #E5E0D8; font-size: 14px; font-weight: 600; padding: 13px 32px; border-radius: 8px; text-decoration: none; letter-spacing: -0.3px; transition: background .15s; }
+  .tos-contact-btn:hover { background: #333333; }
+  .tos-fine-print { font-size: 11.5px; color: #999999; margin: 20px 0 0; line-height: 1.6; }
+  .tos-footer { background: #111111; border-top: 1px solid #000000; padding: 28px 48px; text-align: center; }
+  .tos-footer p { margin: 0 0 4px; }
+  .tos-footer p:last-child { margin: 0; }
+  @media (max-width: 900px) {
+    .tos-layout { grid-template-columns: 1fr; }
+    .tos-nav { display: none; }
+    .tos-content { padding: 32px 24px 64px; }
+    .tos-hero { padding: 48px 24px 40px; }
+    .tos-entity-strip { padding: 16px 24px; }
+    .tos-grid-2 { grid-template-columns: 1fr; }
+    .tos-dark-grid { grid-template-columns: 1fr; }
+    .tos-def-head, .tos-def-row { grid-template-columns: 1fr; gap: 4px; }
+    .tos-def-term { font-weight: 700; }
+    .tos-footer { padding: 24px; }
+  }
+</style>
+
+<div class="tos-page">
+  <div class="tos-hero">
+    <h1>Terms of <em>Service</em></h1>
+    <p class="tos-hero-meta">Effective [EFFECTIVE_DATE] &nbsp;&middot;&nbsp; [DOMAIN]</p>
+    <div class="tos-pills">
+      <span class="tos-pill">Governed by [STATE] Law</span>
+      <span class="tos-pill">[MARKET SCOPE]</span>
+      <span class="tos-pill">[ENTITY]</span>
+      <span class="tos-pill">By using [DOMAIN] you agree to these terms</span>
+    </div>
+  </div>
+
+  <div class="tos-entity-strip">
+    <strong>Legal entity:</strong> [BRAND] is operated by <strong>[ENTITY]</strong>, <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a> &nbsp;&middot;&nbsp; <strong>Contact:</strong> <a href="mailto:[EMAIL]" style="color:inherit; text-decoration:underline;">[EMAIL]</a> &nbsp;&middot;&nbsp; <a href="tel:[PHONE_TEL]" style="color:inherit; text-decoration:underline;">[PHONE]</a> &nbsp;&middot;&nbsp; These Terms apply to all orders placed on <strong>[DOMAIN]</strong> by customers in [MARKET]. Your statutory rights under applicable law apply in addition to these Terms and take precedence where mandatory.
+  </div>
+
+  <div class="tos-layout">
+    <nav class="tos-nav" aria-label="Terms sections">
+      <p class="tos-nav-label">Contents</p>
+      <a href="#definitions"><span class="tos-nav-num">01</span> Definitions</a>
+      <a href="#company-info"><span class="tos-nav-num">02</span> Company Information</a>
+      <a href="#use-of-website"><span class="tos-nav-num">03</span> Use of Website</a>
+      <a href="#products-pricing"><span class="tos-nav-num">04</span> Products &amp; Pricing</a>
+      <a href="#orders-payment"><span class="tos-nav-num">05</span> Orders &amp; Payment</a>
+      <a href="#shipping-delivery"><span class="tos-nav-num">06</span> Shipping &amp; Delivery</a>
+      <a href="#returns-ip"><span class="tos-nav-num">07</span> Returns &amp; Intellectual Property</a>
+      <a href="#liability"><span class="tos-nav-num">08</span> Limitation of Liability</a>
+      <a href="#governing-law"><span class="tos-nav-num">09</span> Governing Law &amp; Disputes</a>
+    </nav>
+
+    <div class="tos-content">
+      <div class="tos-section" id="definitions">
+        <div class="tos-section-header"><span class="tos-section-tag">01</span><h2>Definitions</h2></div>
+        <p class="tos-lead">The following defined terms are used throughout these Terms of Service. Where the context requires, the singular includes the plural and vice versa. These Terms were last updated on [EFFECTIVE_DATE].</p>
+        <div class="tos-def-table">
+          <div class="tos-def-head"><span>Term</span><span>Definition</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Company&rdquo; / &ldquo;We&rdquo; / &ldquo;Us&rdquo;</span><span class="tos-def-meaning">[ENTITY], a [STATE] company duly registered in [STATE], with registered address at <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a>, operating the [BRAND] brand and website.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Website&rdquo;</span><span class="tos-def-meaning">The online store operated at [DOMAIN] and all associated subdomains, pages, features, and services accessible through that domain.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;User&rdquo; / &ldquo;Customer&rdquo; / &ldquo;You&rdquo;</span><span class="tos-def-meaning">Any individual or entity accessing the Website or placing an order, whether registered or browsing as a guest.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Order&rdquo;</span><span class="tos-def-meaning">A purchase transaction submitted by you through the Website, constituting an offer to enter into a contract of sale with us for one or more Products at the prices and on the terms displayed at checkout.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Products&rdquo;</span><span class="tos-def-meaning">The items, goods, and merchandise listed for sale on the Website, including all descriptions, images, and specifications as presented on their respective product pages.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Policy&rdquo;</span><span class="tos-def-meaning">Collectively, these Terms of Service together with our Privacy Policy, Shipping Policy, and Returns Policy, all of which form part of the agreement between you and us. In the event of conflict, these Terms of Service govern unless otherwise specified.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Business Day&rdquo;</span><span class="tos-def-meaning">Any calendar day that is not a Saturday, Sunday, or a recognised public holiday in [MARKET], as applicable to the relevant activity.</span></div>
+        </div>
+        <div class="tos-info grey"><p class="tos-info-label" style="color:#111111;">Last updated</p><p>These Terms of Service were last reviewed and updated on <strong>[EFFECTIVE_DATE]</strong>. The version in force at the time you place an Order governs your contract with us. If you have a question, please contact us at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a></p></div>
+      </div>
+
+      <div class="tos-section" id="company-info">
+        <div class="tos-section-header"><span class="tos-section-tag">02</span><h2>Company Information</h2></div>
+        <p class="tos-lead">[BRAND] is the consumer-facing brand operated by [ENTITY]. All contracts of sale entered into through [DOMAIN] are with [ENTITY].</p>
+        <div class="tos-entity-card">
+          <p class="tos-entity-card-label">Legal entity</p>
+          <p class="tos-entity-card-name">[ENTITY]</p>
+          <p class="tos-entity-card-row">Address: <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a><br>Email: <a href="mailto:[EMAIL]" style="color:rgba(229,224,216,0.5); text-decoration:none;">[EMAIL]</a><br>Phone: <a href="tel:[PHONE_TEL]" style="color:rgba(229,224,216,0.5); text-decoration:none;">[PHONE]</a><br>Website: [DOMAIN]</p>
+        </div>
+        <p class="tos-body">[ENTITY] is duly organised and registered under the laws of [STATE]. All legal notices and formal correspondence should be directed to our registered address above or by email to <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a></p>
+        <div class="tos-grid-2">
+          <div class="tos-card grey"><p class="tos-card-label">Company structure</p><p class="tos-item" style="padding-left:0;">[Structure sentence — entity type, principal place of business, markets served, applicable law.]</p></div>
+          <div class="tos-card light"><p class="tos-card-label">Customer service</p><p class="tos-item" style="padding-left:0;">Our customer service team is available via email at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a> and by phone at <a href="tel:[PHONE_TEL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[PHONE]</a>. We aim to respond within 1&ndash;2 business days.</p></div>
+        </div>
+      </div>
+
+      <div class="tos-section" id="use-of-website">
+        <div class="tos-section-header"><span class="tos-section-tag">03</span><h2>Use of Website</h2></div>
+        <p class="tos-lead">By accessing [DOMAIN], you confirm that you are of legal age in your jurisdiction and that you agree to use the Website only for lawful purposes and in compliance with these Terms.</p>
+        <p class="tos-body">The Website is made available for personal, non-commercial use. You agree not to use it in any manner that could damage, disable, or impair it. We reserve the right to terminate or restrict access if you breach these Terms.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card green"><p class="tos-card-label">Permitted uses</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Browsing and purchasing Products for personal use</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Creating and managing a customer account with accurate information</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Submitting genuine product reviews and feedback</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Sharing links to product pages</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Contacting customer service for support</p>
+          </div>
+          <div class="tos-card red"><p class="tos-card-label">Prohibited uses</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Scraping, crawling, or automatically extracting data</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Unauthorized access to any server or system</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Posting harmful, offensive, or illegal content</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Impersonating any person or entity</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Sending spam through or using the Website</p>
+          </div>
+        </div>
+        <div class="tos-dark">
+          <p class="tos-dark-eyebrow">Intellectual property</p>
+          <h3>All Website content is owned by or licensed to [ENTITY]. Unauthorised reproduction is prohibited.</h3>
+          <p>All text, images, product photographs, logos, trademarks, design elements, and code on [DOMAIN] are the exclusive property of [ENTITY] or used under licence. All rights reserved.</p>
+          <div class="tos-dark-grid">
+            <div class="tos-dark-box"><p class="tos-dark-box-label">Copyright &copy;</p><p>All content &copy; [ENTITY]. You may not copy, republish, or distribute any material for commercial purposes without our written consent.</p></div>
+            <div class="tos-dark-box"><p class="tos-dark-box-label">Trademarks</p><p>The &ldquo;[BRAND]&rdquo; name, logo, and related marks are trademarks of [ENTITY]. Use without permission is prohibited.</p></div>
+          </div>
+          <div class="tos-alert"><p><strong>IP notice:</strong> If you believe content on [DOMAIN] infringes your rights, send a written notice to <a href="mailto:[EMAIL]" style="color:#fca5a5; text-decoration:none;">[EMAIL]</a> identifying the work, the infringing material, your contact information, a good-faith statement, and your signature.</p></div>
+        </div>
+      </div>
+
+      <div class="tos-section" id="products-pricing">
+        <div class="tos-section-header"><span class="tos-section-tag">04</span><h2>Products &amp; Pricing</h2></div>
+        <p class="tos-lead">We take care to ensure all product descriptions, images, and specifications on [DOMAIN] are accurate. However, we do not warrant that content is entirely error-free.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card grey"><p class="tos-card-label">Pricing &amp; currency</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> Prices are displayed in [CURRENCY] and shown at checkout before you complete your order</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> We may correct pricing errors prior to dispatch and will offer cancellation or correction</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> Prices will not change after your Order is accepted and confirmed</p>
+          </div>
+          <div class="tos-card light"><p class="tos-card-label">Availability &amp; quantities</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> All products are subject to availability</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> We may limit quantities per customer or order at our discretion</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> If a product becomes unavailable after your Order, we will notify you and issue a full refund</p>
+          </div>
+        </div>
+        <div class="tos-info yellow"><p class="tos-info-label" style="color:#854d0e;">Pricing errors</p><p>If a product is listed at an obviously incorrect price due to error, [ENTITY] is not obligated to fulfil the Order at that price. We will notify you and offer the correct price or a full refund.</p></div>
+      </div>
+
+      <div class="tos-section" id="orders-payment">
+        <div class="tos-section-header"><span class="tos-section-tag">05</span><h2>Orders &amp; Payment</h2></div>
+        <p class="tos-lead">Placing an Order on [DOMAIN] constitutes an offer to purchase. A binding contract is formed when we send you an order confirmation email.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card grey"><p class="tos-card-label">When we may cancel your order</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Payment failure or declined card</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Product out of stock after your Order</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Significant pricing error identified</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Suspected fraudulent transaction</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Delivery not available to the address provided</p>
+          </div>
+          <div class="tos-card light"><p class="tos-card-label">Accepted payment methods</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> [PAYMENT METHOD 1]</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> [PAYMENT METHOD 2]</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> [PAYMENT METHOD 3]</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Any additional methods displayed at checkout</p>
+          </div>
+        </div>
+        <p class="tos-body">Payment is charged at checkout. Processing is handled securely through our payment processor. We do not store full card details. If we cancel an Order after payment, a full refund is issued within 5&ndash;10 business days.</p>
+      </div>
+
+      <div class="tos-section" id="shipping-delivery">
+        <div class="tos-section-header"><span class="tos-section-tag">06</span><h2>Shipping &amp; Delivery</h2></div>
+        <p class="tos-lead">Full shipping terms are set out in our Shipping Policy, which forms part of your agreement with us. Key terms are summarised below.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card grey"><p class="tos-card-label">Delivery timeframe</p><p class="tos-item" style="padding-left:0;">Estimated delivery is <strong>[DELIVERY WINDOW]</strong> from dispatch for most destinations. Timeframes are estimates only. We provide a tracking number once dispatched.</p></div>
+          <div class="tos-card light"><p class="tos-card-label">Passing of risk</p><p class="tos-item" style="padding-left:0;">Risk passes to you upon delivery. Title passes upon receipt of full payment. We are not responsible for goods lost or damaged after delivery is confirmed at your address.</p></div>
+        </div>
+        <div class="tos-info grey"><p class="tos-info-label" style="color:#111111;">Incorrect delivery address</p><p>You are responsible for providing an accurate delivery address. [ENTITY] is not liable for non-delivery arising from an incorrect or incomplete address. Address corrections must be submitted before dispatch.</p></div>
+      </div>
+
+      <div class="tos-section" id="returns-ip">
+        <div class="tos-section-header"><span class="tos-section-tag">07</span><h2>Returns &amp; Intellectual Property</h2></div>
+        <p class="tos-lead">Your return rights and the IP protections applicable to all Website content are set out here. Our full Returns Policy is incorporated by reference.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card green"><p class="tos-card-label">[RETURN WINDOW] return window</p><p class="tos-item" style="padding-left:0;">We offer a <strong>[RETURN WINDOW]</strong> from delivery. Products must be in original condition, unused, and in original packaging. Refunds are issued within 5&ndash;10 business days of receiving the item.</p></div>
+          <div class="tos-card light"><p class="tos-card-label">How to initiate a return</p><p class="tos-item" style="padding-left:0;">Contact us at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a> with your order number within the return window. We will provide instructions and, where applicable, a return label.</p></div>
+        </div>
+        <p class="tos-body">Nothing in our Returns Policy or these Terms limits any mandatory statutory right you have under applicable law.</p>
+      </div>
+
+      <div class="tos-section" id="liability">
+        <div class="tos-section-header"><span class="tos-section-tag">08</span><h2>Limitation of Liability &amp; Disclaimers</h2></div>
+        <p class="tos-lead">The Website and its contents are provided &ldquo;as is&rdquo; without warranties of any kind, to the fullest extent permitted by applicable law. Nothing excludes liability for death or personal injury caused by our negligence, fraud, or any liability that cannot lawfully be excluded.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card red"><p class="tos-card-label">We are not liable for</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Indirect, incidental, special, or consequential damages</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Loss of profits, revenue, data, or goodwill</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Delays caused by carriers or force majeure</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Non-delivery from an incorrect address you provided</p>
+          </div>
+          <div class="tos-card green"><p class="tos-card-label">These exclusions do not affect</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Your mandatory statutory consumer rights</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Liability for death or personal injury from our negligence</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Liability for fraud or fraudulent misrepresentation</p>
+          </div>
+        </div>
+        <div class="tos-dark" style="margin-bottom:16px;">
+          <p class="tos-dark-eyebrow">Maximum liability cap</p>
+          <h3>Our total aggregate liability is capped at the value of the Order giving rise to the claim.</h3>
+          <p>To the fullest extent permitted by law, our total aggregate liability in connection with any single Order shall not exceed the total purchase price paid for the Products to which the claim relates. This cap does not apply to claims that cannot be limited under mandatory law.</p>
+        </div>
+      </div>
+
+      <div class="tos-section" id="governing-law">
+        <div class="tos-section-header"><span class="tos-section-tag">09</span><h2>Governing Law &amp; Dispute Resolution</h2></div>
+        <p class="tos-lead">These Terms are governed by and construed in accordance with the laws of [STATE], without regard to conflict of laws principles. This does not override mandatory consumer protection rights you hold under applicable law.</p>
+        <div class="tos-dark" style="margin-bottom:16px;">
+          <p class="tos-dark-eyebrow">Jurisdiction &amp; governing law</p>
+          <h3>[STATE] law governs these Terms.</h3>
+          <p>Any dispute arising out of these Terms or any Order shall be subject to the exclusive jurisdiction of the courts of [CITY], [STATE], except as otherwise required by mandatory consumer protection law.</p>
+        </div>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card grey"><p class="tos-card-label">Contact us first</p><p class="tos-item" style="padding-left:0;">Before escalating any dispute, please contact us at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a> or call <a href="tel:[PHONE_TEL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[PHONE]</a>. We resolve most issues within 3&ndash;5 business days when given the chance.</p></div>
+          <div class="tos-card light"><p class="tos-card-label">Class action waiver</p><p class="tos-item" style="padding-left:0;">To the fullest extent permitted by law, disputes will be conducted only on an individual basis and not in a class or representative action. Not applicable where prohibited by mandatory law.</p></div>
+        </div>
+        <div class="tos-info grey" style="margin-bottom:16px;"><p class="tos-info-label" style="color:#111111;">Changes to these Terms</p><p>We may update these Terms from time to time. Where we make material changes, we will provide at least <strong>30 days&rsquo; notice</strong> by posting a notice on the [DOMAIN] homepage or emailing registered customers. The version in force when you place an Order governs your contract.</p></div>
+      </div>
+
+      <div class="tos-contact">
+        <h3>Questions about these Terms?</h3>
+        <p>Contact our customer service team and we will respond within 1&ndash;2 business days.</p>
+        <a href="mailto:[EMAIL]" class="tos-contact-btn">[EMAIL]</a>
+        <p class="tos-fine-print">These Terms of Service apply to all orders placed on [DOMAIN]. Effective from [EFFECTIVE_DATE]. Your statutory rights under applicable law are not affected. [BRAND] is operated by [ENTITY], <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a> &nbsp;&middot;&nbsp; <a href="tel:[PHONE_TEL]" style="color:inherit; text-decoration:underline;">[PHONE]</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tos-footer">
+    <p style="font-size:12px; font-weight:600; color:#E5E0D8;">&copy; [YEAR] [BRAND], [ENTITY]</p>
+    <p style="font-size:11.5px; color:rgba(229,224,216,0.55);"><a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a></p>
+    <p style="font-size:11.5px; color:rgba(229,224,216,0.4);"><a href="tel:[PHONE_TEL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">Tel: [PHONE]</a> &nbsp;&middot;&nbsp; <a href="mailto:[EMAIL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[EMAIL]</a> &nbsp;&middot;&nbsp; [DOMAIN]</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tos-nav a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  var sections = document.querySelectorAll('.tos-section');
+  var navLinks = document.querySelectorAll('.tos-nav a');
+  window.addEventListener('scroll', function() {
+    var scrollY = window.scrollY + 80;
+    sections.forEach(function(section) {
+      if (section.offsetTop <= scrollY && section.offsetTop + section.offsetHeight > scrollY) {
+        navLinks.forEach(function(l) { l.classList.remove('active'); });
+        var active = document.querySelector('.tos-nav a[href="#' + section.id + '"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  });
+<\/script>`},
+];
+
+const AUDIT_PROMPT=[
+  {tag:"prompt",title:"Claude prompt — run a fresh catalog audit on a live store",
+   desc:"Connect the Shopify store first, then run this. Produces the same risk-scored register you see above, as a DOCX.",
+   body:`Connect to [STORE] on Shopify and pull the ACTIVE products only
+(paginate fully, or sample 250+ if violations are uniform across pages).
+For each product check: title, images, price, description, inventory,
+identifiers (GTIN/MPN), product type, availability.
+
+Audit against Google Merchant Center / Shopping policy and produce a DOCX
+risk register, sorted by severity, with an executive summary up top.
+
+Score each finding Critical / High / Medium / Low. Flag especially:
+- CRITICAL: active products with zero/negative inventory served in-stock
+  (inaccurate availability); promotional text baked into titles.
+- HIGH: animated-GIF or text-overlaid primary images; permanent scarcity
+  wording.
+- MEDIUM: mixed-language feed; missing SKU/GTIN or blank product type;
+  unsubstantiated health/beauty claims.
+- LOW: non-product add-on/'insurance' SKUs that shouldn't be in the feed.
+- IMAGES: every product image must be unique, and NO image may be hotlinked
+  from an external source — flag any image URL not hosted on the store's own
+  domain/CDN (a reverse-image match to another live store is a misrep risk).
+
+For each: the policy it breaches, a one-line description, 1–2 concrete
+examples from the catalogue, and the exact fix. Note that findings which
+recur across essentially every product are systemic (account-suspension
+risk), not isolated item disapprovals. End with a remediation checklist.`},
+];
+
+/* ==================== STATE ==================== */
+const KEY='gmc_os_v3';
+let state=JSON.parse(localStorage.getItem(KEY)||'{}');
+state.done=state.done||{}; state.open=state.open||{}; state.found=state.found||{};
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+const check='<svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6l2.5 2.5L10 3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const chev='<svg class="chev" width="16" height="16" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* ==================== FOUNDATION ==================== */
+function renderFound(){
+  const host=document.getElementById('foundGrid');
+  host.innerHTML=FOUNDATION.map((f,i)=>{
+    const done=state.found['f'+i];
+    return `<div class="found ${done?'done':''}" data-fi="${i}">
+      <div class="found-top">
+        <div class="found-ic">${done?check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>'}</div>
+        <div class="found-name">${f.name}</div>
+        <div class="found-pill">${done?'live':'set up'}</div>
+      </div>
+      <div class="found-desc">${f.desc}</div>
+      <div class="found-why">Why: ${f.why}</div>
+    </div>`;
+  }).join('');
+  host.querySelectorAll('.found').forEach(el=>{
+    el.onclick=()=>{const i=el.dataset.fi;state.found['f'+i]=!state.found['f'+i];save();renderFound();updateProg();};
+  });
+}
+
+/* payment matcher */
+function norm(s){return s.trim().replace(/\s+/g,' ').toLowerCase();}
+function runMatch(){
+  const a=document.getElementById('mf1').value,b=document.getElementById('mf2').value,c=document.getElementById('mf3').value;
+  const out=document.getElementById('matchOut');
+  if(!a||!b||!c){out.className='match-out idle show';out.textContent='Fill all three fields to compare.';return;}
+  const na=norm(a),nb=norm(b),nc=norm(c);
+  const pairs=[['Website','GMC',na,nb],['GMC','Ads payer',nb,nc],['Website','Ads payer',na,nc]];
+  const bad=pairs.filter(p=>p[2]!==p[3]);
+  if(bad.length===0){out.className='match-out ok show';out.innerHTML='<b>✓ All three match.</b> Entity and address are consistent across website, GMC and the Google Ads payer.';}
+  else{
+    out.className='match-out bad show';
+    out.innerHTML='<b>✗ Mismatch found — fix before it triggers a review.</b>'+
+      bad.map(p=>`<div class="diff-line">• ${p[0]} ≠ ${p[1]}</div>`).join('')+
+      '<div class="diff-line" style="margin-top:8px;opacity:.8">Make the strings identical — punctuation, abbreviations, order and postal codes all count.</div>';
+  }
+}
+['mf1','mf2','mf3'].forEach(id=>document.getElementById(id).addEventListener('input',runMatch));
+
+/* ==================== STAGES ==================== */
+function tId(si,ti){return 's'+si+'t'+ti;}
+function renderStages(){
+  const host=document.getElementById('stages');host.innerHTML='';
+  STAGES.forEach((st,si)=>{
+    const total=st.tasks.length,done=st.tasks.filter((_,ti)=>state.done[tId(si,ti)]).length,pct=total?Math.round(done/total*100):0;
+    const el=document.createElement('div');el.className='stage'+(state.open['stage'+si]?' open':'');
+    el.innerHTML=`
+      <div class="stage-head" data-si="${si}">
+        <div class="st-num${st.gate?' gate':''}">${st.n}</div>
+        <div class="st-meta"><div class="st-when">${st.when}</div><div class="st-title">${st.title}</div><div class="st-goal">${st.goal}</div></div>
+        <div class="st-prog">${done}/${total}<div class="st-mini"><i style="width:${pct}%"></i></div></div>
+        ${chev}
+      </div>
+      <div class="stage-body"><ul class="tasks">
+        ${st.tasks.map((tk,ti)=>{const id=tId(si,ti),d=state.done[id];
+          return `<li class="${d?'done':''}"><div class="cb ${d?'checked':''}" data-id="${id}">${check}</div>
+          <div class="task-txt">${tk.t}${tk.who?`<span class="who">${tk.who}</span>`:''}${tk.note?`<span class="note">${tk.note}</span>`:''}${tk.link?` <span class="link-ref" data-goto="${tk.link}">→ open</span>`:''}</div></li>`;
+        }).join('')}
+      </ul></div>`;
+    host.appendChild(el);
+  });
+  host.querySelectorAll('.stage-head').forEach(h=>h.onclick=e=>{
+    if(e.target.closest('.cb')||e.target.closest('.link-ref'))return;
+    const si=h.dataset.si;state.open['stage'+si]=!state.open['stage'+si];save();h.closest('.stage').classList.toggle('open');
+  });
+  host.querySelectorAll('.cb').forEach(cb=>cb.onclick=e=>{e.stopPropagation();state.done[cb.dataset.id]=!state.done[cb.dataset.id];save();renderStages();});
+  host.querySelectorAll('[data-goto]').forEach(b=>b.onclick=e=>{e.stopPropagation();switchView(b.dataset.goto);});
+  renderTimeline();updateProg();
+}
+function renderTimeline(){
+  document.getElementById('timeline').innerHTML=STAGES.map((st,si)=>{
+    const total=st.tasks.length,done=st.tasks.filter((_,ti)=>state.done[tId(si,ti)]).length;
+    const c=done===total&&total>0,a=!c&&done>0;
+    return `<div class="tl-node"><div class="tl-dot ${c?'done':''} ${a?'active':''}">${c?'✓':st.n}</div><div class="tl-when">${st.when}</div><div class="tl-label">${st.title}</div></div>`;
+  }).join('');
+}
+
+/* ==================== CATALOG AUDIT ==================== */
+let sevFilter=null;
+const SEVS=[['crit','Critical'],['high','High'],['med','Medium'],['low','Low']];
+function renderAudit(){
+  const counts={crit:0,high:0,med:0,low:0};FINDINGS.forEach(f=>counts[f.sev]++);
+  document.getElementById('auditSummary').innerHTML=SEVS.map(([k,label])=>
+    `<div class="sev-metric ${k} ${sevFilter===k?'on':''}" data-sev="${k}"><div class="sm-count">${counts[k]}</div><div class="sm-label">${label}</div></div>`
+  ).join('');
+  document.querySelectorAll('.sev-metric').forEach(m=>m.onclick=()=>{sevFilter=sevFilter===m.dataset.sev?null:m.dataset.sev;renderAudit();});
+  const list=FINDINGS.map((f,i)=>({f,i})).filter(x=>!sevFilter||x.f.sev===sevFilter);
+  document.getElementById('findings').innerHTML=list.map(({f,i})=>`
+    <div class="finding ${state.open['find'+i]?'open':''}" data-fi="${i}">
+      <div class="finding-head">
+        <span class="sev-badge ${f.sev}">${f.sev==='crit'?'Critical':f.sev==='high'?'High':f.sev==='med'?'Medium':'Low'}</span>
+        <span class="finding-title">${f.title}</span>
+        <span class="finding-policy">${f.policy}</span>${chev}
+      </div>
+      <div class="finding-body">
+        <div class="fb-block"><div class="fb-h">What it is</div><p>${f.desc}</p></div>
+        <div class="fb-block"><div class="fb-h">Example</div><div class="fb-eg">${f.eg}</div></div>
+        <div class="fb-block fix"><div class="fb-h">Fix</div><p>${f.fix}</p></div>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.finding-head').forEach(h=>h.onclick=()=>{
+    const i=h.closest('.finding').dataset.fi;state.open['find'+i]=!state.open['find'+i];save();renderAudit();
+  });
+}
+
+/* ==================== SUSPENSION ==================== */
+function renderDiag(){
+  const grid=document.getElementById('symGrid');
+  grid.innerHTML=DIAG.map((d,i)=>`<button class="sym" data-i="${i}"><div class="st-type">${d.type}</div><div class="st-sym">${d.sym}</div><div class="st-tell">${d.tell}</div></button>`).join('');
+  const out=document.getElementById('diagOut');
+  grid.querySelectorAll('.sym').forEach(b=>b.onclick=()=>{
+    grid.querySelectorAll('.sym').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+    const d=DIAG[b.dataset.i];
+    out.innerHTML=`<div class="dtrig">Likely trigger · ${d.trigger}</div><h4>${d.type} — what actually fixed it</h4>
+      <ul class="fixlist">${d.fixes.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <div class="unlock"><b>The unlock.</b> ${d.unlock}</div>`;
+    out.classList.add('show');out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+}
+let curPath='first';
+function renderRunbook(){
+  const path=PATHS[curPath];
+  document.getElementById('pathNote').innerHTML=path.note;
+  document.getElementById('runbook').innerHTML=path.steps.map((s,i)=>`<div class="rb-step"><div class="num">Step ${i+1}</div><h4>${s.h}</h4><p>${s.p}</p></div>`).join('');
+}
+function bindPathToggle(){
+  document.querySelectorAll('.path-btn').forEach(b=>b.onclick=()=>{
+    curPath=b.dataset.path;
+    document.querySelectorAll('.path-btn').forEach(x=>x.classList.toggle('active',x.dataset.path===curPath));
+    renderRunbook();
+  });
+}
+
+/* ==================== SNIPPETS ==================== */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderSnips(list,hostId){
+  document.getElementById(hostId).innerHTML=list.map(s=>`
+    <details class="snip"><summary><span class="tag ${s.tag}">${s.tag}</span>${s.title}
+      <svg class="arw" width="15" height="15" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+      <div class="snip-body">${s.desc?`<div class="snip-desc">${s.desc}</div>`:''}<pre><button class="copy">Copy</button><code>${esc(s.body)}</code></pre></div>
+    </details>`).join('');
+}
+document.addEventListener('click',e=>{
+  if(e.target.classList.contains('copy')){
+    const code=e.target.parentElement.querySelector('code').innerText;
+    navigator.clipboard.writeText(code).then(()=>{e.target.textContent='Copied ✓';e.target.classList.add('ok');setTimeout(()=>{e.target.textContent='Copy';e.target.classList.remove('ok');},1500);});
+  }
+});
+
+/* ==================== GATES ==================== */
+function gateCheck(d,w){
+  if(!d)return{cls:'none',txt:'no date set'};
+  const s=new Date(d+'T00:00:00'),o=new Date(s);o.setDate(o.getDate()+w);
+  const n=new Date();n.setHours(0,0,0,0);const diff=Math.ceil((o-n)/86400000);
+  if(diff<=0)return{cls:'open',txt:`gate open — cleared ${-diff===0?'today':(-diff)+'d ago'}`};
+  return{cls:'wait',txt:`wait ${diff} day${diff>1?'s':''} · opens ${o.toISOString().slice(0,10)}`};
+}
+function bindGate(inId,stId,w,key){
+  const inp=document.getElementById(inId),stat=document.getElementById(stId);
+  if(state[key])inp.value=state[key];
+  const upd=()=>{const r=gateCheck(inp.value,w);stat.className='gate-status '+r.cls;stat.textContent=r.txt;state[key]=inp.value;save();};
+  inp.onchange=upd;upd();
+}
+
+/* ==================== PROGRESS + NAV ==================== */
+function updateProg(){
+  let t=0,d=0;STAGES.forEach((st,si)=>st.tasks.forEach((_,ti)=>{t++;if(state.done[tId(si,ti)])d++;}));
+  FOUNDATION.forEach((_,i)=>{t++;if(state.found['f'+i])d++;});
+  const pct=t?Math.round(d/t*100):0;
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progText').textContent=`${d} / ${t} complete · ${pct}%`;
+  document.getElementById('nf').textContent=FOUNDATION.filter((_,i)=>state.found['f'+i]).length+'/'+FOUNDATION.length;
+  let bt=0,bd=0;STAGES.forEach((st,si)=>st.tasks.forEach((_,ti)=>{bt++;if(state.done[tId(si,ti)])bd++;}));
+  document.getElementById('nb').textContent=bd+'/'+bt;
+  document.getElementById('ncat').textContent=FINDINGS.length;
+  document.getElementById('ntpl').textContent=TPL_LETTER.length+TPL_MESSAGE.length+TPL_GEN.length+TPL_PAGES.length+TPL_ABOUT.length+TPL_TOS.length;
+}
+function switchView(v){
+  document.querySelectorAll('.nav-item').forEach(t=>t.classList.toggle('active',t.dataset.view===v));
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.id==='view-'+v));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav-item').forEach(t=>t.onclick=()=>switchView(t.dataset.view));
+document.getElementById('resetBtn').onclick=()=>{
+  if(confirm('Reset all progress, foundation status and gate dates?')){
+    localStorage.removeItem(KEY);state={done:{},open:{},found:{}};
+    document.getElementById('g1date').value='';document.getElementById('g2date').value='';
+    renderFound();renderStages();bindGate('g1date','g1status',5,'g1');bindGate('g2date','g2status',5,'g2');
+  }
+};
+
+/* ==================== INIT ==================== */
+renderFound();renderStages();renderAudit();renderDiag();renderRunbook();bindPathToggle();
+renderSnips(TPL_LETTER,'tplLetter');renderSnips(TPL_MESSAGE,'tplMessage');renderSnips(TPL_GEN,'tplGen');
+renderSnips(TPL_PAGES,'tplPages');renderSnips(TPL_ABOUT,'tplAbout');renderSnips(TPL_TOS,'tplTos');
+renderSnips(AUDIT_PROMPT,'auditPrompt');
+bindGate('g1date','g1status',5,'g1');bindGate('g2date','g2status',5,'g2');
+</script>
+</body>
+</html>

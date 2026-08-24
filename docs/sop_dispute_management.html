@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dispute Management — Decision Engine</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --pm:#534ab7;--pmbg:#eeedfe;--pmln:#7f77dd;
+  --sc:#0f6e56;--scbg:#e1f5ee;--scln:#1d9e75;
+  --price:#854f0b;--pricebg:#faeeda;--priceln:#ba7517;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --auto:#185fa5;--autobg:#e6f1fb;--autoln:#378add;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --neu:#5f5e5a;--neubg:#f1efe8;--neuln:#b4b2a9;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ html{background:var(--paper)}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px;min-height:100%}
+ .wrap{max-width:940px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:13.5px;margin:8px 0 0;max-width:720px}
+ section{margin-top:30px}
+ .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+ .sh .n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--navy);background:var(--pmbg);border-radius:6px;padding:3px 9px}
+ .sh h2{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+ .sh .who{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ /* definitions */
+ .defs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ @media(max-width:640px){.defs{grid-template-columns:1fr}}
+ .def{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+ .def .dh{padding:9px 14px;font-weight:700;font-size:13.5px;color:#fff;display:flex;align-items:center;gap:8px}
+ .def.soft .dh{background:var(--auto)}
+ .def.hard .dh{background:var(--red)}
+ .def.inr .dh{background:var(--price)}
+ .def.snad .dh{background:var(--pm)}
+ .def .db{padding:11px 14px;font-size:12.5px}.def .db b{color:var(--ink)}
+ .def .db .eg{display:block;margin-top:5px;color:var(--muted);font-style:italic}
+ .badge{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:.03em;padding:1px 6px;border-radius:4px;background:rgba(255,255,255,.25);margin-left:auto}
+ /* tables */
+ table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;margin-top:4px}
+ th{background:#e7edf4;text-align:left;padding:9px 13px;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--navy);font-weight:700}
+ td{padding:9px 13px;border-top:1px solid var(--line);vertical-align:top}
+ td.c{text-align:center;white-space:nowrap;font-family:var(--mono);font-weight:700}
+ td b{color:var(--ink)}
+ .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:4px;font-family:var(--mono);white-space:nowrap}
+ .t-ok{background:var(--livebg);color:var(--live)}
+ .t-watch{background:var(--pricebg);color:var(--price)}
+ .t-inv{background:var(--autobg);color:var(--auto)}
+ .t-kill{background:var(--redbg);color:var(--red)}
+ .lead{font-size:13px;color:var(--muted);margin:0 0 10px}
+ .lead b{color:var(--ink)}
+ .formula{font-family:var(--mono);font-size:12px;background:#f1efe8;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--ink)}
+ /* implementation steps */
+ .steps{display:flex;flex-direction:column;gap:0;margin-top:4px}
+ .stp{display:flex;gap:14px;align-items:flex-start;padding-bottom:6px}
+ .stpn{flex:0 0 26px;text-align:center}
+ .stpn .dot{width:26px;height:26px;border-radius:50%;background:var(--sc);color:#fff;font-family:var(--mono);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+ .stpn .ln{width:2px;flex:1;background:var(--line);margin:3px auto 0;min-height:14px}
+ .stp:last-child .ln{display:none}
+ .stpc{flex:1;border-radius:11px;padding:11px 15px;border:1px solid var(--line);background:var(--panel);margin-bottom:8px}
+ .stpc .t{font-size:13.5px;font-weight:600}
+ .stpc .d{font-size:12.5px;color:var(--ink);margin-top:3px}
+ .stpc .d code{font-family:var(--mono);font-size:11.5px;background:#f1efe8;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+ .slack{background:#f4f2fd;border:1px solid #d6d2f6;border-radius:8px;padding:9px 12px;font-size:12px;color:#3c3489;margin-top:12px;font-family:var(--mono)}
+ .note{background:var(--neubg);border:1px solid var(--neuln);border-radius:10px;padding:11px 14px;font-size:12px;margin-top:14px;color:var(--ink)}
+ .note b{color:var(--navy)}
+ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{html,body{background:var(--paper) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:12mm}section{break-inside:avoid}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Product Ops · Decision Engine</p>
+  <h1>Dispute <span class="accent">management</span></h1>
+  <p class="sub">Chargeback responses are run by our external CS agency and we rarely win — so <b>prevention is the main goal</b> (Section 6). This engine also counts every dispute by <b>stage</b> and <b>reason</b> → computes a rate per product → crosses a line → takes the action. Runs in HQ on the same counter model as the Refund SOP.</p>
+ </header>
+
+ <!-- DEFINITIONS -->
+ <section>
+  <div class="sh"><span class="n">0</span><h2>Definitions</h2></div>
+  <p class="lead">Two axes. Every dispute is one <b>stage</b> × one <b>reason</b>. The tags drive every decision below.</p>
+  <p class="lead" style="font-weight:700;color:var(--ink);margin-bottom:6px">Stage — how far it has escalated</p>
+  <div class="defs">
+   <div class="def soft"><div class="dh">Inquiry / RFI <span class="badge">SOFT</span></div><div class="db">The customer or processor is <b>asking a question</b> — no money moved yet, and it does <b>not</b> count against the processor's dispute ratio. Resolvable if you act fast.<span class="eg">PayPal "inquiry", Klarna "RFI" (request for information), pre-chargeback notice.</span></div></div>
+   <div class="def hard"><div class="dh">Chargeback / claim <span class="badge">HARD</span></div><div class="db">The payment has been <b>forcibly reversed</b> (or escalated to a claim). Money + fee lost, and it <b>counts against the processor's dispute ratio</b>. This is what threatens the account.<span class="eg">PayPal "claim", Klarna/card "chargeback".</span></div></div>
+  </div>
+  <p class="lead" style="font-weight:700;color:var(--ink);margin:14px 0 6px">Reason — why they disputed</p>
+  <div class="defs">
+   <div class="def inr"><div class="dh">INR — Item Not Received <span class="badge">WINNABLE</span></div><div class="db">Customer says the order <b>never arrived</b> (or arrived too late / stuck in transit). A delivery problem, not a product problem. <b>Winnable</b> — carrier tracking that shows delivery is objective proof.<span class="eg">"Where is my order", "never got it", "too slow".</span></div></div>
+   <div class="def snad"><div class="dh">SNAD — Significantly Not As Described <span class="badge">RARELY WINS</span></div><div class="db">Customer says the item <b>arrived but is wrong / faulty / not as pictured</b> ("unacceptable"). A product/quality problem. <b>Rarely winnable</b> — processors side with the buyer; the supplier is at fault.<span class="eg">"Cheap", "broken", "not what I ordered", "looks nothing like the photos".</span></div></div>
+  </div>
+ </section>
+
+ <!-- DECISION 1: KILL -->
+ <section>
+  <div class="sh"><span class="n">1</span><h2>Kill decision</h2><span class="who">HQ flags · Owner kills</span></div>
+  <p class="lead"><b>Floor: no kill under 15 units sold</b> (worst case = <span class="tag t-inv">Investigate</span>). At 15+ units, on every dispute/refund event, HQ checks these lines. Rates = <span class="formula">count ÷ orders</span>. <b>Any one line firing → the outcome fires.</b></p>
+  <table>
+   <tr><th style="width:38%">Trigger (per product)</th><th>Line</th><th>Outcome</th></tr>
+   <tr><td><b>SNAD chargebacks</b> ÷ orders</td><td class="c">&gt; 1%</td><td><span class="tag t-kill">KILL — now</span></td></tr>
+   <tr><td><b>INR chargebacks</b> ÷ orders</td><td class="c">&gt; 2.5%</td><td><span class="tag t-kill">KILL — after fighting with tracking</span></td></tr>
+   <tr><td><b>Refund rate</b> ÷ orders</td><td class="c">&gt; 3%</td><td><span class="tag t-kill">KILL</span></td></tr>
+   <tr><td><b>Combined</b> (disputes + refunds) ÷ orders</td><td class="c">&gt; 5%</td><td><span class="tag t-kill">KILL</span></td></tr>
+   <tr><td><b>Inquiry / RFI rate</b> ÷ orders</td><td class="c">&gt; 2%</td><td><span class="tag t-inv">INVESTIGATE + prep to kill</span></td></tr>
+  </table>
+  <p class="lead" style="margin:12px 0 6px"><b>Then gate the kill on store type</b> (same as Refund SOP):</p>
+  <table>
+   <tr><th>Store type</th><th>On a KILL flag</th></tr>
+   <tr><td>Google / SP</td><td><span class="tag t-kill">Kill</span> the product.</td></tr>
+   <tr><td>Branded</td><td>Check supplier first; kill only if the product itself is the cause.</td></tr>
+   <tr><td>Single-product</td><td><span class="tag t-ok">Never kill</span> — source an alternative; escalate the store, not the SKU.</td></tr>
+  </table>
+ </section>
+
+ <!-- DECISION 2: RESPONSE -->
+ <section>
+  <div class="sh"><span class="n">2</span><h2>Response decision</h2><span class="who">CS Agency (external)</span></div>
+  <p class="lead"><b>Chargeback responses are handled by our external customer-support agency</b>, who run their own process — and realistically we don't win most chargebacks (especially SNAD). Our job is to feed them evidence fast and, above all, to <b>prevent disputes reaching this stage</b> (Section 6). Tag stage × reason → follow the row. Always respond before the processor deadline — no response = automatic loss.</p>
+  <table>
+   <tr><th>Stage</th><th>Reason</th><th>Action</th></tr>
+   <tr><td><span class="tag t-inv">Inquiry / RFI</span></td><td><b>INR</b></td><td>Send tracking + ETA; get them to <b>close it</b>. Don't refund reflexively — it's winnable. <b>This is where we still have leverage</b> — resolve before it becomes a chargeback.</td></tr>
+   <tr><td><span class="tag t-inv">Inquiry / RFI</span></td><td><b>SNAD</b></td><td>Resolve directly (replace / partial / refund) to get it <b>withdrawn</b> before it becomes a chargeback.</td></tr>
+   <tr><td><span class="tag t-kill">Chargeback</span></td><td><b>INR</b></td><td>Agency fights — we supply carrier tracking + delivery confirmation + comms promptly.</td></tr>
+   <tr><td><span class="tag t-kill">Chargeback</span></td><td><b>SNAD</b></td><td><b>Assume lost.</b> Agency submits what exists; we log it to the supplier and count it toward the kill line.</td></tr>
+  </table>
+  <div class="note" style="background:var(--autobg);border-color:var(--autoln)"><b>Because we rarely win chargebacks, the winning move is upstream:</b> resolve inquiries/RFIs before they escalate (this section), and prevent disputes from starting at all (Section 6). Section 6 is the highest-leverage part of this SOP.</div>
+ </section>
+
+ <!-- DECISION 3: PROCESSOR -->
+ <section>
+  <div class="sh"><span class="n">3</span><h2>Processor decision</h2><span class="who">Portfolio Manager</span></div>
+  <p class="lead">Track <span class="formula">chargebacks ÷ transactions</span> — <b>chargebacks only</b> (resolved inquiries don't count) — <b>per processor, per store</b>. Flat internal ceiling: <b>1%</b>.</p>
+  <table>
+   <tr><th>Chargeback rate</th><th>Status</th><th>Action</th></tr>
+   <tr><td class="c">&lt; 0.65%</td><td><span class="tag t-ok">Healthy</span></td><td>Monitor only.</td></tr>
+   <tr><td class="c">0.65 – 1%</td><td><span class="tag t-watch">Warning</span></td><td>Investigate top dispute-driving products; resolve inquiries faster; pre-empt risky orders with refunds.</td></tr>
+   <tr><td class="c">≥ 1%</td><td><span class="tag t-kill">Act now</span></td><td>Same-day: kill/pause the worst products; route new orders to the backup method. Account at risk of freeze.</td></tr>
+  </table>
+ </section>
+
+ <!-- DECISION 4: SUPPLIER -->
+ <section>
+  <div class="sh"><span class="n">4</span><h2>Supplier recovery decision</h2><span class="who">Supply Chain</span></div>
+  <p class="lead">Fault comes straight from the tags → recover the cost.</p>
+  <table>
+   <tr><th>Dispute</th><th>Fault</th><th>Action</th></tr>
+   <tr><td>SNAD chargeback</td><td><b>Supplier</b> (quality)</td><td>Log cost + fee against supplier → claim refund on evidence.</td></tr>
+   <tr><td>INR — never shipped / wrong item</td><td><b>Supplier</b> (fulfilment)</td><td>Log + claim refund on evidence.</td></tr>
+   <tr><td>INR — lost despite valid tracking</td><td>Bad luck</td><td>No supplier claim.</td></tr>
+   <tr><td>Repeated SNAD from one supplier</td><td><b>Supplier</b></td><td>Leverage the log: demand QC/faster shipping/discount, or move to a second supplier.</td></tr>
+  </table>
+ </section>
+
+ <!-- DECISION 5: PREVENTION -->
+ <section>
+  <div class="sh"><span class="n">6</span><h2>Prevention — the main goal</h2><span class="who">All</span></div>
+  <p class="lead">Since chargebacks are externally managed and rarely won, <b>preventing them is where we actually win</b>. These are standing measures on every store. Most target INR (the biggest driver in dropshipping); the rest cut SNAD and "unrecognised charge" disputes.</p>
+  <table>
+   <tr><th style="width:32%">Lever</th><th>What to do</th><th>Cuts</th></tr>
+   <tr><td><b>More tracking notifications</b></td><td>Increase order tracking updates — shipped, in transit, out for delivery, delivered. A customer who sees the parcel moving doesn't dispute.</td><td class="c">INR</td></tr>
+   <tr><td><b>Fast fulfilment + QC</b></td><td>Make the supplier fulfil fast and review quality before it ships — the root fix for both slow-delivery and faulty-item disputes.</td><td class="c">INR + SNAD</td></tr>
+   <tr><td><b>Clear delivery time in confirmation email</b></td><td>State realistic delivery timeframe plainly in the order-confirmation email so the wait is expected, not a surprise.</td><td class="c">INR</td></tr>
+   <tr><td><b>"Contact us before your bank" line</b></td><td>Add a short line in the delivery/confirmation emails: if there's a problem, contact us first — it's always easier and faster than a chargeback. Redirects disputes into our inbox.</td><td class="c">INR + SNAD</td></tr>
+   <tr><td><b>Recognisable billing descriptor</b></td><td>Set the card/statement descriptor to the store name so customers recognise the charge — "I don't recognise this" is a common, avoidable dispute.</td><td class="c">Fraud / unrecognised</td></tr>
+   <tr><td><b>Visible, easy contact everywhere</b></td><td>Obvious support email/contact on the site and in every email. A reachable store gets an email; an unreachable one gets a chargeback.</td><td class="c">INR + SNAD</td></tr>
+   <tr><td><b>Accurate product pages</b></td><td>Photos and description match what actually ships (no over-editing, correct sizing/material). Directly kills "not as described".</td><td class="c">SNAD</td></tr>
+   <tr><td><b>Delivery-expectation acknowledgement</b></td><td>For long shipping times, a checkout note/checkbox the customer acknowledges. Sets expectations and weakens a later "too slow" dispute.</td><td class="c">INR</td></tr>
+   <tr><td><b>Proactive delay email</b></td><td>If an order exceeds normal transit time, email the customer <i>before</i> they chase — apologise, give an updated ETA, offer options.</td><td class="c">INR</td></tr>
+   <tr><td><b>Post-delivery check-in</b></td><td>After delivery, a short "everything ok?" + review request — catches problems in our inbox instead of at the bank.</td><td class="c">SNAD</td></tr>
+   <tr><td><b>Screen high-risk orders</b></td><td>Flag/hold orders with fraud signals (address mismatch, risky BIN) before fulfilment — stops fraud chargebacks that can never be won.</td><td class="c">Fraud</td></tr>
+   <tr><td><b>Auto-send tracking to the processor</b></td><td>Push tracking to PayPal/processor automatically (via the tracking-app link) so evidence is already attached if a dispute opens.</td><td class="c">INR</td></tr>
+   <tr><td><b>Keep the prevention app active</b></td><td>Disputifier (or equivalent) live to deflect/alert early and auto-submit evidence where possible.</td><td class="c">All</td></tr>
+   <tr><td><b>Weekly dispute review</b></td><td>Standing weekly ritual (not just event alerts): review each store's dispute + chargeback rate, top offending products/suppliers, and open inquiries about to escalate. Catches trends before a threshold trips.</td><td class="c">All</td></tr>
+   <tr><td><b>Pre-emptive resolution on late orders</b></td><td>For badly-delayed orders, reach out first with an apology + updated ETA or a partial refund/small credit — before the customer disputes. Cheaper than a chargeback + fee.</td><td class="c">INR</td></tr>
+   <tr><td><b>Cap value/qty on unproven SKUs</b></td><td>Limit order value or quantity on brand-new, untested products until they've proven safe — caps the exposure per dispute while a product is still risky.</td><td class="c">Fraud + SNAD</td></tr>
+   <tr><td><b>Hold-and-check risky fulfilment</b></td><td>Add a short manual review window before fulfilling flagged orders (address mismatch, huge order, risky market) — stops bad orders shipping.</td><td class="c">Fraud</td></tr>
+   <tr><td><b>Portfolio repeat-disputer blocklist</b></td><td>Track customers who dispute repeatedly across our stores and block/flag them — serial chargeback abusers hit multiple stores.</td><td class="c">Fraud</td></tr>
+   <tr><td><b>Don't spend dispute-prone payouts instantly</b></td><td>On high-dispute stores, treat a slice of the payout as an informal reserve — chargebacks can claw back weeks later; don't leave the balance short.</td><td class="c">Cash risk</td></tr>
+   <tr><td><b>Test delivery-time wording</b></td><td>A/B the delivery-expectation copy in emails/checkout and keep what measurably lowers INR — expectation-setting is the cheapest INR fix and worth optimising.</td><td class="c">INR</td></tr>
+  </table>
+
+  <p class="lead" style="font-weight:700;color:var(--ink);margin:16px 0 6px">Fashion — kill the sizing / "not as described" driver</p>
+  <table>
+   <tr><th style="width:32%">Lever</th><th>What to do</th><th>Cuts</th></tr>
+   <tr><td><b>Real size chart per product</b></td><td>Add an accurate size chart in <b>cm and the local standard</b> (EU/US/UK), converted from the supplier's actual measurements — not the generic AliExpress one. Sizing mismatch is the #1 fashion dispute.</td><td class="c">SNAD</td></tr>
+   <tr><td><b>"Runs small/large" note</b></td><td>If the supplier's sizing runs off, say so on the page ("fits small, size up"). Managing the expectation prevents the "wrong size = not as described" claim.</td><td class="c">SNAD</td></tr>
+   <tr><td><b>Honest colour & material</b></td><td>Use real/unedited photos for colour; state the actual material and any "colour may vary slightly on screen". Over-edited photos drive "looks nothing like it".</td><td class="c">SNAD</td></tr>
+   <tr><td><b>Model reference info</b></td><td>State model height/measurements & size worn, so fit expectations are set.</td><td class="c">SNAD</td></tr>
+   <tr><td><b>Clear returns/exchange path</b></td><td>Make size-exchange easy and visible — a customer who can exchange doesn't dispute for fit. Cheaper than a chargeback.</td><td class="c">SNAD</td></tr>
+  </table>
+
+  <p class="lead" style="font-weight:700;color:var(--ink);margin:16px 0 6px">Lighting / electrical — arrives-broken &amp; wrong-spec</p>
+  <table>
+   <tr><th style="width:32%">Lever</th><th>What to do</th><th>Cuts</th></tr>
+   <tr><td><b>Correct voltage &amp; plug per market</b></td><td>Confirm the supplier ships the right voltage (230V EU / 110V US) and <b>plug type for the destination</b> — or include an adapter. A lamp that won't power on is an instant, unwinnable SNAD.</td><td class="c">SNAD</td></tr>
+   <tr><td><b>Protective / breakage-safe packaging</b></td><td>Require the supplier to pack fragile items properly; QC that they do. "Arrived broken" is a top lighting dispute and a supplier-fault cost to recover.</td><td class="c">SNAD</td></tr>
+   <tr><td><b>Accurate size &amp; brightness</b></td><td>State real dimensions and brightness (lumens/W); include a scale reference in photos. "Looked bigger/brighter" is common.</td><td class="c">SNAD</td></tr>
+   <tr><td><b>Spec &amp; compliance on the page</b></td><td>List bulb type, wattage, whether bulbs are included, and market certification (CE/UKCA). Uncertified electrical goods drive disputes and platform risk.</td><td class="c">SNAD + platform</td></tr>
+   <tr><td><b>Assembly / usage instructions</b></td><td>Include or link clear setup instructions (multilingual). "Can't get it to work" often means "didn't understand it".</td><td class="c">SNAD</td></tr>
+  </table>
+
+  <p class="lead" style="font-weight:700;color:var(--ink);margin:16px 0 6px">Processor-specific — PayPal &amp; Klarna</p>
+  <table>
+   <tr><th style="width:32%">Lever</th><th>What to do</th><th>Cuts</th></tr>
+   <tr><td><b>Always upload tracking to PayPal</b></td><td>Add valid tracking to every PayPal transaction (auto via the tracking app). PayPal auto-resolves many INR cases in the seller's favour when tracking shows delivery.</td><td class="c">INR (PayPal)</td></tr>
+   <tr><td><b>Answer PayPal inquiries before they become claims</b></td><td>An inquiry is the pre-claim window — resolve it there and it never hits your dispute ratio. Staff the agency to answer same-day.</td><td class="c">All (PayPal)</td></tr>
+   <tr><td><b>Klarna: tighter on longer-delivery items</b></td><td>Klarna "pay later" buyers dispute more (no cash parted with) and Klarna favours the buyer. Be stricter on delivery-time messaging and faster shipping for Klarna-heavy stores.</td><td class="c">INR + SNAD (Klarna)</td></tr>
+   <tr><td><b>Respond to Klarna RFIs fast with proof</b></td><td>Klarna's RFI is the resolvable window — supply order + tracking + delivery proof quickly before it becomes a chargeback.</td><td class="c">All (Klarna)</td></tr>
+   <tr><td><b>Consider limiting BNPL on high-dispute SKUs</b></td><td>If a specific product drives Klarna disputes, consider restricting pay-later on it while keeping other methods — protects the Klarna ratio without killing the product.</td><td class="c">SNAD (Klarna)</td></tr>
+  </table>
+ </section>
+
+ <!-- IMPLEMENTATION -->
+ <section>
+  <div class="sh"><span class="n">7</span><h2>How we implement it in HQ</h2><span class="who">Dev</span></div>
+  <div class="steps">
+   <div class="stp"><div class="stpn"><div class="dot">1</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Counters per product per store</div><div class="d"><code>orders</code>, <code>inq_INR</code>, <code>inq_SNAD</code>, <code>cb_INR</code>, <code>cb_SNAD</code>, <code>refunds</code>. Same DB + keying as the Refund SOP counters.</div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">2</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Ingest dispute webhooks, tagged stage × reason</div><div class="d">PayPal & Klarna dispute/case webhooks → map each to <b>stage</b> (inquiry/RFI vs chargeback/claim) and <b>reason</b> (INR vs SNAD) from the processor's reason code, increment the matching counter. Card chargebacks via the processor feed.</div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">3</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Evaluate the lines on every event</div><div class="d">On each dispute/refund event, recompute the product rates and the per-processor-per-store chargeback rate; check the Section 1 & 3 thresholds. 15-unit floor enforced before any kill line.</div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">4</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Fire one alert to <code>#dispute-alerts</code></div><div class="d">Payload carries store, product, which line tripped, all rates, and counts. De-dupe: one alert per product per severity (re-fire only on escalation). Tag store-type so the kill gate is obvious.</div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">5</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Owner acts; log outcome back</div><div class="d">Owner kills / investigates. CS logs win/loss + reason; Supply Chain logs the supplier claim. Feeds the supplier recovery rate and future product selection.</div></div></div>
+  </div>
+  <div class="slack">#dispute-alerts&nbsp; | &nbsp;[Store] — [Product] — <b>KILL · SNAD cb 1.4%</b> &nbsp;·&nbsp; 3 cb / 210 units · refund 1.1% · combined 3.9% · processor cb 0.7% &nbsp;·&nbsp; <span style="opacity:.7">[open in HQ]</span></div>
+  <div class="note"><b>Thresholds are tunable defaults</b> — SNAD cb &gt;1%, INR cb &gt;2.5%, refund &gt;3%, combined &gt;5%, inquiry &gt;2%, processor 1%, 15-unit floor. Set in HQ config, adjusted from PayPal/Klarna data. Pairs with the Refund-Rate SOP on one shared counter model.</div>
+ </section>
+
+ <footer>Ecomvest · dispute decision engine · stage × reason → rate → line → action · chargebacks kill, inquiries investigate · SNAD fast / INR after fighting · processor chargebacks &lt; 1% · supplier pays supplier faults · human kills.</footer>
+</div></body></html>

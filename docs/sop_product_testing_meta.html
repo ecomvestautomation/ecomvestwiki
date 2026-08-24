@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — Product Testing on Meta</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --pm:#534ab7;--pmbg:#eeedfe;--pmln:#7f77dd;
+  --sc:#0f6e56;--scbg:#e1f5ee;--scln:#1d9e75;
+  --price:#854f0b;--pricebg:#faeeda;--priceln:#ba7517;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --auto:#185fa5;--autobg:#e6f1fb;--autoln:#378add;
+  --pink:#993556;--pinkbg:#fbeaf0;--pinkln:#d4537e;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --neu:#5f5e5a;--neubg:#f1efe8;--neuln:#b4b2a9;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px}
+ .wrap{max-width:960px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:700px}
+ .stores{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+ .store{font-size:12.5px;font-weight:600;border:1px solid var(--pinkln);background:var(--pinkbg);color:var(--pink);border-radius:16px;padding:5px 12px}
+ .store.pending{border-style:dashed;background:var(--panel);color:var(--muted);border-color:var(--neuln)}
+ .store .flag{font-family:var(--mono);font-size:9px;letter-spacing:.04em;text-transform:uppercase;margin-left:5px;opacity:.8}
+ .timeline{margin-top:28px;position:relative}
+ .day{display:flex;gap:16px;align-items:flex-start;padding-bottom:8px}
+ .daycol{flex:0 0 108px;text-align:right;padding-top:14px}
+ .daycol .d{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--navy);letter-spacing:.03em}
+ .daycol .span{font-size:11px;color:var(--muted);margin-top:2px}
+ .track{flex:0 0 20px;display:flex;flex-direction:column;align-items:center;align-self:stretch}
+ .dot{width:13px;height:13px;border-radius:50%;background:var(--navy);margin-top:17px;flex:none;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--navy)}
+ .line{width:2px;flex:1;background:var(--line);margin-top:2px}
+ .day:last-child .line{display:none}
+ .card{flex:1;min-width:0;border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:var(--panel);margin-bottom:4px}
+ .card .step{font-size:15px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px}
+ .card .body{font-size:13.5px;color:var(--ink);margin-top:6px}
+ .card .body ul{margin:6px 0 0;padding-left:18px}.card .body li{margin:3px 0}
+ .owners{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+ .own{font-family:var(--mono);font-size:10px;letter-spacing:.03em;text-transform:uppercase;font-weight:700;border-radius:5px;padding:3px 8px}
+ .own.pm{background:var(--pmbg);color:var(--pm)}
+ .own.sc{background:var(--scbg);color:var(--sc)}
+ .own.mk{background:var(--pricebg);color:var(--price)}
+ .own.cr{background:var(--pinkbg);color:var(--pink)}
+ .check{margin-top:10px;border:1px dashed var(--neuln);background:#faf9f5;border-radius:9px;padding:9px 13px;font-size:12px;color:var(--ink)}
+ .check .cl{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:7px}
+ .check .ok{color:var(--live);font-weight:700}.check .no{color:var(--red);font-weight:700}
+ .decision{background:var(--neubg);border:1px solid var(--neuln);border-radius:10px;padding:10px 14px;text-align:center;font-weight:600;font-size:13.5px;margin-top:10px}
+ .decision .dl{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:3px}
+ .gate{display:flex;gap:8px;margin-top:8px}
+ .gate .g{flex:1;border-radius:9px;padding:8px 12px;font-size:12px;border:1px solid var(--line)}
+ .gate .g.go{background:var(--livebg);border-color:var(--liveln)}.gate .g.go b{color:var(--live)}
+ .gate .g.hold{background:var(--redbg);border-color:var(--redln)}.gate .g.hold b{color:var(--red)}
+ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media(max-width:640px){.daycol{flex-basis:76px}}
+ @media print{body{padding:0}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Product Ops · SOP</p>
+  <h1>Product testing <span class="accent">on Meta</span></h1>
+  <p class="sub">The agreed process and timeline for testing new products across our branded stores. Timeline is expressed in working days from kickoff (Day 1), not fixed dates — repeat the cycle each testing round. Applies to all branded stores in scope for the round; some stores may be provisional pending supplier assortment or finalization.</p>
+ </header>
+
+ <div class="timeline">
+
+  <div class="day">
+   <div class="daycol"><div class="d">Day 1–5</div><div class="span">Research week</div></div>
+   <div class="track"><div class="dot"></div><div class="line"></div></div>
+   <div class="card">
+    <div class="step">1 · Competitor research & product selection</div>
+    <div class="body">Find competitors and analyze their creative libraries. Based on findings, select <b>2 winning products per store</b>.
+     <div class="owners"><span class="own pm">Chen · Product</span></div>
+     <div class="check"><span class="cl">Check</span>Exactly <span class="ok">2 candidates per store</span>, each backed by competitor + creative evidence. <span class="no">✗</span> thin evidence → keep researching.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="day">
+   <div class="daycol"><div class="d">Day 6</div><div class="span">Handoff</div></div>
+   <div class="track"><div class="dot"></div><div class="line"></div></div>
+   <div class="card">
+    <div class="step">2 · Product list finalization</div>
+    <div class="body">Finalize the shortlisted product list and share it with Sarah for supplier evaluation and quotation requests.
+     <div class="owners"><span class="own pm">Chen · Product</span></div>
+     <div class="check"><span class="cl">Check</span>List <span class="ok">locked & shared with Sarah</span> before sourcing starts. <span class="no">✗</span> gaps → resolve before handoff.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="day">
+   <div class="daycol"><div class="d">Day 7–10</div><div class="span">Sourcing</div></div>
+   <div class="track"><div class="dot"></div><div class="line"></div></div>
+   <div class="card">
+    <div class="step">3 · Supplier sourcing & quotations</div>
+    <div class="body">Coordinate with suppliers to source the selected products. Suppliers provide availability and quotations during this window.
+     <div class="owners"><span class="own sc">Sarah · Supply Chain</span></div>
+     <div class="decision"><div class="dl">Decision · per product</div>Available & quoted?</div>
+     <div class="gate">
+      <div class="g go"><b>Available + quote in</b> → proceed to upload.</div>
+      <div class="g hold"><b>Unavailable / no quote</b> → drop or swap for the store's next candidate.</div>
+     </div>
+    </div>
+   </div>
+  </div>
+
+  <div class="day">
+   <div class="daycol"><div class="d">Day 10</div><div class="span">Build</div></div>
+   <div class="track"><div class="dot"></div><div class="line"></div></div>
+   <div class="card">
+    <div class="step">4 · Product upload & optimization</div>
+    <div class="body">Assuming all required info is available, upload the products to the respective stores, then:
+     <ul>
+      <li>optimize the product pages</li>
+      <li>produce product images & creative assets</li>
+     </ul>
+     <div class="owners"><span class="own pm">Chen · upload</span><span class="own pm">Aaiydh · page optimization</span><span class="own cr">Renee · images & creative</span></div>
+     <div class="check"><span class="cl">Check</span>Page <span class="ok">optimized + creative assets ready</span> before launch. <span class="no">✗</span> incomplete → not cleared for campaign.</div>
+    </div>
+   </div>
+  </div>
+
+  <div class="day">
+   <div class="daycol"><div class="d">Day 11+</div><div class="span">Launch week</div></div>
+   <div class="track"><div class="dot"></div><div class="line"></div></div>
+   <div class="card">
+    <div class="step">5 · Campaign launch</div>
+    <div class="body">Once page optimization and creative assets are complete, the Marketing Team sets up and launches the Meta campaigns.
+     <div class="owners"><span class="own mk">Marketing Team</span></div>
+     <div class="check"><span class="cl">Check</span>Launch only when steps 1–4 checks all pass. Then <span class="ok">evaluate results over the coming weeks</span> and refine the workflow from performance + team feedback.</div>
+    </div>
+   </div>
+  </div>
+
+ </div>
+
+ <footer>Ecomvest product-ops · product testing on Meta · timeline in working days from kickoff · refine each round from results & team feedback.</footer>
+</div></body></html>

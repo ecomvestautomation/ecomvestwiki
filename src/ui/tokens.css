@@ -1,0 +1,197 @@
+/*
+ * Ecomvest design system — tokens.
+ *
+ * Light-first, dark-optional. Inter typeface with tabular figures by default.
+ * Glass morphism surfaces retained per founder direction. Brand green is the
+ * single action accent; everything else is in a restrained gray scale plus
+ * semantic colors used sparingly.
+ *
+ * This file overrides legacy tokens in modern.css. Old variables that need
+ * to stay alive for un-migrated pages still resolve correctly because we
+ * re-map the legacy names at the bottom.
+ */
+
+:root {
+  /* ── Brand ───────────────────────────────────────────────────────────── */
+  --ev-brand:        #17cf89;
+  --ev-brand-dark:   #14b878;
+  --ev-brand-tint:   rgba(23, 207, 137, 0.10);
+  --ev-brand-strong: rgba(23, 207, 137, 0.22);
+  --ev-brand-glow:   0 0 32px rgba(23, 207, 137, 0.25);
+
+  /* ── Neutral gray scale (8 steps) ─────────────────────────────────────── */
+  --ev-gray-50:  #fafaf9;
+  --ev-gray-100: #f4f4f2;
+  --ev-gray-200: #ecedea;
+  --ev-gray-300: #d8dad6;
+  --ev-gray-400: #b0b2ad;
+  --ev-gray-500: #7c7e7a;
+  --ev-gray-600: #54564f;
+  --ev-gray-700: #34362f;
+  --ev-gray-800: #1e1f1c;
+  --ev-gray-900: #121310;
+  --ev-gray-950: #0a0a09;
+
+  /* ── Semantic ─────────────────────────────────────────────────────────── */
+  --ev-success:  #17cf89;
+  --ev-warning:  #f59e0b;
+  --ev-danger:   #ef4444;
+  --ev-info:     #3b82f6;
+
+  /* Per-module accent (used sparingly: icons, badge tints). Purple/indigo
+     retired 2026-06-11 — accents stay in the brand's green/blue family. */
+  --ev-mod-deals:     #0ea5e9;  /* sky */
+  --ev-mod-portfolio: #14b8a6;  /* teal */
+  --ev-mod-ops:       #f97316;  /* orange */
+  --ev-mod-creative:  #ec4899;  /* pink */
+  --ev-mod-finance:   #17cf89;  /* green — brand */
+  --ev-mod-people:    #3b82f6;  /* blue */
+  --ev-mod-lps:       #14b8a6;  /* teal */
+  --ev-mod-payments:  #2e5a8c;  /* steel blue — matches the payment tools' accent */
+
+  /* ── Type ─────────────────────────────────────────────────────────────── */
+  --ev-font-sans: "Inter", "Inter var", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ev-font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ev-fs-11:  11px;
+  --ev-fs-12:  12px;
+  --ev-fs-13:  13px;
+  --ev-fs-14:  14px;
+  --ev-fs-16:  16px;
+  --ev-fs-20:  20px;
+  --ev-fs-24:  24px;
+  --ev-fs-32:  32px;
+  --ev-lh-tight: 1.2;
+  --ev-lh-normal: 1.5;
+
+  /* ── Spacing scale (4-based) ──────────────────────────────────────────── */
+  --ev-sp-1:  4px;
+  --ev-sp-2:  8px;
+  --ev-sp-3:  12px;
+  --ev-sp-4:  16px;
+  --ev-sp-5:  20px;
+  --ev-sp-6:  24px;
+  --ev-sp-8:  32px;
+  --ev-sp-10: 40px;
+  --ev-sp-12: 48px;
+
+  /* ── Radii (smaller = more institutional) ─────────────────────────────── */
+  --ev-r-sm: 6px;
+  --ev-r-md: 8px;
+  --ev-r-lg: 12px;
+  --ev-r-pill: 999px;
+
+  /* ── Motion ───────────────────────────────────────────────────────────── */
+  --ev-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --ev-dur-fast:   120ms;
+  --ev-dur-normal: 180ms;
+  --ev-dur-slow:   280ms;
+
+  /* ── Elevation (subtle, not floaty) ───────────────────────────────────── */
+  --ev-shadow-sm: 0 1px 2px rgba(20, 22, 18, 0.04), 0 1px 1px rgba(20, 22, 18, 0.02);
+  --ev-shadow-md: 0 4px 16px rgba(20, 22, 18, 0.06), 0 1px 2px rgba(20, 22, 18, 0.04);
+  --ev-shadow-lg: 0 12px 36px rgba(20, 22, 18, 0.10), 0 2px 6px rgba(20, 22, 18, 0.05);
+}
+
+/* ── LIGHT theme (default) ─────────────────────────────────────────────── */
+[data-theme="light"] {
+  /* Surfaces */
+  --ev-bg:           var(--ev-gray-50);
+  --ev-bg-elevated:  #ffffff;
+  --ev-surface:      rgba(255, 255, 255, 0.72);   /* glass — retained */
+  --ev-surface-2:    rgba(255, 255, 255, 0.50);   /* glass — softer layer */
+  --ev-surface-solid: #ffffff;                     /* opaque, for modals/popovers */
+
+  /* Borders */
+  --ev-border:       rgba(20, 22, 18, 0.08);
+  --ev-border-strong: rgba(20, 22, 18, 0.14);
+
+  /* Text hierarchy */
+  --ev-text:         var(--ev-gray-900);
+  --ev-text-2:       var(--ev-gray-700);
+  --ev-text-muted:   var(--ev-gray-500);
+  --ev-text-on-brand: #ffffff;
+
+  /* Glass-specific */
+  --ev-glass-blur:   18px;
+  --ev-glass-saturation: 1.4;
+  --ev-glass-highlight: rgba(255, 255, 255, 0.85);
+
+  /* Tints */
+  --ev-tint-hover:   rgba(20, 22, 18, 0.04);
+  --ev-tint-active:  rgba(20, 22, 18, 0.07);
+
+  color-scheme: light;
+}
+
+/* ── DARK theme (option) ───────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --ev-bg:           #0a0a09;
+  --ev-bg-elevated:  #121310;
+  --ev-surface:      rgba(255, 255, 255, 0.05);   /* glass on near-black */
+  --ev-surface-2:    rgba(255, 255, 255, 0.03);
+  --ev-surface-solid: #181a17;
+
+  --ev-border:       rgba(255, 255, 255, 0.08);
+  --ev-border-strong: rgba(255, 255, 255, 0.14);
+
+  --ev-text:         #f5f5f3;
+  --ev-text-2:       #d4d6d0;
+  --ev-text-muted:   #8c8e88;
+  --ev-text-on-brand: #ffffff;
+
+  --ev-glass-blur:   20px;
+  --ev-glass-saturation: 1.2;
+  --ev-glass-highlight: rgba(255, 255, 255, 0.06);
+
+  --ev-tint-hover:   rgba(255, 255, 255, 0.05);
+  --ev-tint-active:  rgba(255, 255, 255, 0.08);
+
+  color-scheme: dark;
+}
+
+/* ── Body + base ──────────────────────────────────────────────────────── */
+html, body, #root {
+  font-family: var(--ev-font-sans);
+  font-size: var(--ev-fs-14);
+  line-height: var(--ev-lh-normal);
+  font-feature-settings: "cv11", "ss01", "ss03";  /* Inter alts: clean digits + alt a/l */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background: var(--ev-bg);
+  color: var(--ev-text);
+}
+
+/* Tabular figures everywhere by default — but headings stay proportional */
+table, .ev-num, [data-num], .crm-num, .acq-metric-val, .inv-stat-num, .kpi-tile-val {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum", "cv11";
+}
+
+/* The legacy `--brand` / `--text` / `--muted` variable bridge that lives here
+ * in the dashboard copy of this file has been deleted: it exists only to keep
+ * un-migrated modern.css pages alive, and the wiki has no legacy. Everything
+ * above this line is unchanged from the dashboard so the two stay diffable. */
+
+/* Glass cards: solid-ish surface, no mouse-tracking specular overlay. (The
+   ambient orbs/grid/lines and the .glass::before/::after specular layers they
+   used to override have been removed at source, so the kill-lists are gone.) */
+.glass {
+  background: var(--ev-surface);
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturation));
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturation));
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-r-lg);
+  box-shadow: var(--ev-shadow-sm);
+  transition: border-color var(--ev-dur-normal) var(--ev-easing),
+              box-shadow var(--ev-dur-normal) var(--ev-easing),
+              transform var(--ev-dur-normal) var(--ev-easing);
+}
+
+.glass:hover {
+  border-color: var(--ev-border-strong);
+  box-shadow: var(--ev-shadow-md);
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — Backlog Cleaning & Price Revision</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --pm:#534ab7;--pmbg:#eeedfe;--pmln:#7f77dd;
+  --sc:#0f6e56;--scbg:#e1f5ee;--scln:#1d9e75;
+  --price:#854f0b;--pricebg:#faeeda;--priceln:#ba7517;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --auto:#185fa5;--autobg:#e6f1fb;--autoln:#378add;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --neu:#5f5e5a;--neubg:#f1efe8;--neuln:#b4b2a9;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px}
+ .wrap{max-width:900px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:680px}
+ .principles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+ @media(max-width:720px){.principles{grid-template-columns:1fr}}
+ .prin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+ .prin .h{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:5px}
+ .prin .t{font-size:13.5px}.prin b{color:var(--price)}
+ section{margin-top:30px}
+ .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+ .sh .n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--navy);background:var(--pmbg);border-radius:6px;padding:3px 9px}
+ .sh h2{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+ .sh .who{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ .sdesc{font-size:13.5px;color:var(--muted);margin:8px 0 16px}
+ .report{background:var(--autobg);border:1px solid var(--autoln);border-radius:12px;padding:13px 16px}
+ .report .h{font-weight:700;color:var(--auto);font-size:14px;margin-bottom:6px}
+ .report ul{margin:6px 0 0;padding-left:18px;font-size:13px}.report li{margin:3px 0}
+ .report code{font-family:var(--mono);font-size:12px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+ .decision{background:var(--neubg);border:1px solid var(--neuln);border-radius:12px;padding:12px 15px;text-align:center;font-weight:600;font-size:14px;margin-top:14px}
+ .decision .dl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+ .branches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+ @media(max-width:720px){.branches{grid-template-columns:1fr}}
+ .branch{border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+ .branch .cond{padding:9px 13px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#fff}
+ .branch.b-below .cond{background:var(--red)}
+ .branch.b-in .cond{background:var(--live)}
+ .branch.b-above .cond{background:var(--price)}
+ .branch .act{padding:11px 13px;font-size:13px}.branch .act b{color:var(--ink)}
+ .check{margin-top:12px;border:1px dashed var(--neuln);background:#faf9f5;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--ink)}
+ .check .cl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:8px}
+ .check .ok{color:var(--live);font-weight:700}.check .no{color:var(--red);font-weight:700}
+ .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+ @media(max-width:640px){.two{grid-template-columns:1fr}}
+ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{body{padding:0}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Product Ops · SOP 2 of 3</p>
+  <h1>Backlog cleaning &amp; <span class="accent">price revision</span></h1>
+  <p class="sub">How to revive live products that get traffic but don't convert, and the weekly review of recently-live products. Purely margin-driven — competitor price is not checked here.</p>
+  <div class="principles">
+   <div class="prin"><div class="h">Margin target</div><div class="t">Gross-profit <b>range set per store</b> (e.g. 65–70%). Every revised price must land inside that store's band.</div></div>
+   <div class="prin"><div class="h">Re-quote lever</div><div class="t">Re-quote the supplier to <b>lower COGS</b>, then drop the selling price while staying in range — the main tool to trigger sales.</div></div>
+  </div>
+ </header>
+
+ <section>
+  <div class="sh"><span class="n">A</span><h2>Daily backlog — sessions but no sales</h2><span class="who">PM · Supply Chain</span></div>
+  <p class="sdesc">A daily report on the last 60 days lists <b>only products with sessions but no sales</b>. Competitor price is deliberately not part of this — route each product by where its margin sits against the range.</p>
+  <div class="report">
+   <div class="h">Daily report — one row per product</div>
+   <ul>
+    <li><code>product name</code></li>
+    <li><code>live price</code></li>
+    <li><code>COGS</code></li>
+    <li><code>margin check</code> — where it falls vs the store's margin range</li>
+   </ul>
+  </div>
+  <div class="decision"><div class="dl">Decision · margin vs the store’s range</div>Where does the current margin fall?</div>
+  <div class="branches">
+   <div class="branch b-below"><div class="cond">Below range</div><div class="act">Change the price — <b>reassess from COGS</b> to bring the margin back into the store's range.</div></div>
+   <div class="branch b-in"><div class="cond">Within range</div><div class="act"><b>Lower the price within the range</b> to be more competitive and trigger sales. Re-quote first if COGS gives more room.</div></div>
+   <div class="branch b-above"><div class="cond">Above range</div><div class="act">Change the price — <b>reassess from COGS</b>; the extra margin is headroom to price down and convert.</div></div>
+  </div>
+  <div class="check"><span class="cl">Check · PM</span>After the change, margin is <span class="ok">inside the store’s range</span> and priced to convert → keep monitoring. If it still shows sessions and no sales next cycle → <span class="no">re-quote COGS</span> and reassess lower.</div>
+ </section>
+
+ <section>
+  <div class="sh"><span class="n">B</span><h2>Weekly review — recently-live products</h2><span class="who">Chen · Product Management</span></div>
+  <p class="sdesc">Every Monday, a report of all products that went live in the window <b>day −15 to day −5</b> (a ~10-day maturity window), so Chen can assess potential and decide on price revision / optimization.</p>
+  <div class="report">
+   <div class="h">Monday report — one row per product</div>
+   <ul>
+    <li><code>units sold</code> in the window</li>
+    <li><code>target margin</code> we hold (the store's range)</li>
+    <li><code>competitor price</code></li>
+    <li>action <b>button</b>: <b>change price</b> (with a recommended price) if it hasn't sold, or <b>add to other store</b> if it has sold</li>
+   </ul>
+  </div>
+  <div class="decision"><div class="dl">Decision · did it sell in the window?</div>Units sold in the −15 → −5 day window?</div>
+  <div class="two">
+   <div class="branch b-in"><div class="cond">Sold</div><div class="act"><b>Add to other stores</b> — proven potential, roll it out wider. (Button: “add to other store”.)</div></div>
+   <div class="branch b-below"><div class="cond">Not sold</div><div class="act"><b>Change to the recommended price</b> to make it convert. (Button: “change price”.) If still flat next week → re-quote &amp; reassess.</div></div>
+  </div>
+  <div class="check"><span class="cl">Check · Chen</span>Recommended price stays <span class="ok">inside the store’s range</span>; sold products only roll out where the same margin holds. <span class="no">✗</span> if the recommended price breaks the range → re-quote first.</div>
+ </section>
+
+ <footer>Ecomvest product-ops · SOP 2 — backlog cleaning &amp; price revision · margin range set per store (e.g. 65–70%) · margin-driven, no competitor check. See SOP 1 (new products) and SOP 3 (added to cart but not sold).</footer>
+</div></body></html>

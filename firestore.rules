@@ -1,0 +1,87 @@
+rules_version = '2';
+
+// Ecomvest SOP wiki — Firestore security rules.
+//
+// The wiki has no sign-in. Anyone with the URL reads it, the way a wiki is read,
+// so `request.auth` is always null here and every rule below is written for an
+// anonymous caller. Reading is therefore open — and the whole job of these rules
+// moves to the write side.
+//
+// What that means in practice: the procedure text is NOT writable from a
+// browser. The in-wiki editor is gone (it recorded who changed what, and there
+// is no longer anybody to record). An SOP is changed by editing
+// src/content/*.md and deploying, or — for a wording fix that cannot wait — by
+// writing doc_edits/{docId} from the console or the Admin SDK, both of which
+// bypass these rules entirely.
+//
+// The one exception is the SOP request board, kept writable so the feature still
+// works without an account. It is a suggestion box: short rows, immutable text,
+// only the status can move. Nothing there can alter a procedure.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── In-wiki SOP overrides ───────────────────────────────────────────────
+    // One document per SOP, holding overrides for its prose blocks, appended
+    // sections, and page-detail overrides. Layered over the markdown in the
+    // bundle at read time (src/lib/docEdits.ts). Anything already saved here
+    // keeps rendering; nothing new arrives from a browser.
+    match /doc_edits/{docId} {
+      allow read: if true;
+      allow write: if false;
+
+      // The audit trail of past wordings. Was append-only for the editor; with
+      // the editor gone it is history, read-only from every client.
+      match /revisions/{revId} {
+        allow read: if true;
+        allow write: if false;
+      }
+    }
+
+    // ── Shared reference facts, written only by the sync service account ─────
+    // Admin SDK writes bypass rules entirely, so clients get read-only here.
+    match /reference_facts/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // ── SOP request board ───────────────────────────────────────────────────
+    // The only client-writable collection. Requests are anonymous now, so the
+    // shape is what is checked instead of the author: exactly these five fields,
+    // bounded lengths so the collection cannot be used as free storage, and a
+    // server-set timestamp so rows cannot be back-dated.
+    function isRequest(d) {
+      return d.keys().hasOnly(['title', 'detail', 'area', 'status', 'createdAt'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 200
+        && d.detail is string && d.detail.size() <= 1000
+        && d.area is string && d.area.size() <= 40
+        && d.status in ['requested', 'writing', 'published']
+        && d.createdAt == request.time;
+    }
+
+    match /sop_requests/{reqId} {
+      allow read: if true;
+
+      allow create: if isRequest(request.resource.data)
+        && request.resource.data.status == 'requested';
+
+      // A request's text is fixed at creation. Whoever picks it up can move it
+      // along (requested → being written → published) and nothing else — an
+      // update that touched the title would be a rewrite of someone else's ask.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['requested', 'writing', 'published'];
+
+      // Open, deliberately: with no author recorded there is nobody to check a
+      // deletion against, and being able to clear a duplicate matters more than
+      // protecting a one-line request. The board is the only thing at risk.
+      allow delete: if true;
+    }
+
+    // Default deny for anything not matched above. `users` and `sop_progress`
+    // used to live here — the first held profiles for the sign-in that no longer
+    // exists, the second per-user checklists, now kept in the browser's own
+    // localStorage (src/lib/progress.ts). Both are covered by this deny.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

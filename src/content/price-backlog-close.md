@@ -1,0 +1,3 @@
+> **In short:** the daily report routes every product with sessions in the last 60 days by where its margin sits against the store's range; the Monday report gives Chen a ~10-day-maturity view of recently-live products with a one-click action per row. Both loops end the same way — if the product still doesn't move next cycle, re-quote COGS and reassess lower.
+
+New products are priced under [New product — price assessment](#/d/price-new-product). Products that get added to cart but never sell have their own, sharper signal — see [Added to cart but not sold](#/d/price-atc). Removal of products that never earn their ad spend is covered by [Product evaluation & deactivation](#/d/product-evaluation).

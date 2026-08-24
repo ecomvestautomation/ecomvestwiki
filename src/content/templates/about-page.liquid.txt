@@ -1,0 +1,336 @@
+{% layout 'theme' %}
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  .au-page { font-family: inherit; color: #1a1a1a;  letter-spacing: -0.3px; line-height: 1.6; background: white;}
+
+  /* -- HERO -- */
+  .au-hero { background: #111111; padding: 72px 48px 64px; text-align: center; position: relative; overflow: hidden; }
+  .au-hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; border-radius: 50%; border: 1px solid rgba(229,224,216,0.07); }
+  .au-hero::after  { content: ''; position: absolute; bottom: -60px; left: -60px; width: 240px; height: 240px; border-radius: 50%; border: 1px solid rgba(229,224,216,0.04); }
+  .au-hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 20px; position: relative; }
+  .au-hero h1 { font-size: clamp(36px,6vw,60px); font-weight: 200; color: #E5E0D8; letter-spacing: -1.5px; margin: 0 0 12px; line-height: 1.05; position: relative; }
+  .au-hero h1 em { font-style: italic; color: #E5E0D8; }
+  .au-hero-sub { font-size: 16px; color: rgba(229,224,216,0.5); margin: 0 0 40px; line-height: 1.65; max-width: 580px; margin-left: auto; margin-right: auto; position: relative; }
+  .au-pills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; }
+  .au-pill { background: rgba(229,224,216,0.09); border: 1px solid rgba(229,224,216,0.2); color: #E5E0D8; font-size: 12px; padding: 6px 16px; border-radius: 6px; font-weight: 500; }
+
+  /* -- LAYOUT -- */
+  .au-layout { display: grid; grid-template-columns: 220px 1fr; gap: 0; max-width: 1200px; margin: 0 auto; align-items: start; }
+
+  /* -- SIDEBAR NAV -- */
+  .au-nav { position: sticky; top: 24px; padding: 40px 24px 40px 40px; border-right: 1px solid #e0e0e0; }
+  .au-nav-label { font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #8a96a4; margin: 0 0 16px; }
+  .au-nav a { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #6b7280; text-decoration: none; padding: 7px 0 7px 12px; margin-left: -12px; border-left: 2px solid transparent; transition: color .15s, border-color .15s; line-height: 1.4; }
+  .au-nav a:hover, .au-nav a.active { color: #111111; border-color: #111111; }
+  .au-nav-num { font-size: 10px; font-weight: 700; color: #111111; min-width: 18px; flex-shrink: 0; }
+
+  /* -- CONTENT -- */
+  .au-content { padding: 48px 48px 80px 52px; }
+
+  /* -- SECTION -- */
+  .au-section { margin-bottom: 64px; scroll-margin-top: 32px; }
+  .au-section + .au-section { padding-top: 56px; border-top: 1px solid #e0e0e0; }
+  .au-section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .au-section-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #111111; background: #e8e8e8; padding: 4px 10px; border-radius: 4px; flex-shrink: 0; }
+  .au-section h2 { font-size: 20px; font-weight: 600; color: #111111; margin: 0; letter-spacing: -0.5px; }
+  .au-lead { font-size: 15px; color: #3a3a3a; line-height: 1.75; margin: 0 0 24px; }
+  .au-body { font-size: 14px; color: #4a4a4a; line-height: 1.85; margin: 0 0 16px; }
+  .au-body:last-child { margin-bottom: 0; }
+
+  /* -- BLOCKQUOTE / MISSION -- */
+  .au-blockquote { border-left: 3px solid #111111; padding: 18px 24px; background: #f0f0f0; border-radius: 0 8px 8px 0; margin: 0 0 20px; }
+  .au-blockquote p { font-size: 15px; font-style: italic; color: #1a1a1a; line-height: 1.75; margin: 0; font-weight: 400; }
+  .au-blockquote cite { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #6b7280; margin-top: 10px; font-style: normal; }
+
+  /* -- DARK CARD -- */
+  .au-dark { background: #111111; border-radius: 10px; padding: 32px; margin-bottom: 16px; }
+  .au-dark-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 12px; }
+  .au-dark h3 { font-size: 20px; font-weight: 300; color: #E5E0D8; margin: 0 0 16px; line-height: 1.35; letter-spacing: -0.5px; }
+  .au-dark h3 em { font-style: italic; color: #E5E0D8; }
+  .au-dark p { font-size: 14px; color: rgba(229,224,216,0.6); line-height: 1.8; margin: 0 0 16px; }
+  .au-dark p:last-child { margin-bottom: 0; }
+  .au-dark-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .au-dark-box { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 16px 18px; }
+  .au-dark-box-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 8px; }
+  .au-dark-box p { font-size: 13px; color: rgba(229,224,216,0.55); margin: 0; line-height: 1.65; }
+
+  /* -- CATEGORY GRID -- */
+  .au-cat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+  .au-cat-card { background: #f0f0f0; border-radius: 10px; padding: 20px 18px; display: flex; flex-direction: column; gap: 6px; transition: background .15s; }
+  .au-cat-card:hover { background: #e4e4e4; }
+  .au-cat-emoji { font-size: 26px; line-height: 1; }
+  .au-cat-name { font-size: 13px; font-weight: 700; color: #111111; letter-spacing: -0.2px; }
+  .au-cat-desc { font-size: 12px; color: #6b7280; line-height: 1.55; }
+
+  /* -- CARDS -- */
+  .au-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .au-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .au-card { border-radius: 10px; padding: 24px; }
+  .au-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin: 0 0 12px; }
+  .au-card h4 { font-size: 16px; font-weight: 600; color: #111111; margin: 0 0 8px; letter-spacing: -0.3px; }
+  .au-card p { font-size: 13.5px; color: #4a4a4a; margin: 0; line-height: 1.7; }
+  .au-card.grey   { background: #f0f0f0; } .au-card.grey   .au-card-label { color: #111111; }
+  .au-card.dark   { background: #111111; } .au-card.dark   .au-card-label { color: #E5E0D8; }
+  .au-card.dark h4 { color: #E5E0D8; }    .au-card.dark p  { color: rgba(229,224,216,0.6); }
+  .au-card.green  { background: #dcfce7; } .au-card.green  .au-card-label { color: #166534; }
+  .au-card.blue   { background: #dbeafe; } .au-card.blue   .au-card-label { color: #1e40af; }
+
+  /* -- CHECK ITEMS -- */
+  .au-item { font-size: 13.5px; color: #1a1a1a; margin: 0 0 10px; line-height: 1.65; padding-left: 22px; position: relative; }
+  .au-item:last-child { margin-bottom: 0; }
+  .au-item .au-icon { position: absolute; left: 0; font-weight: 700; top: 0; }
+  .au-item .au-icon.green  { color: #22c55e; }
+  .au-item .au-icon.blue   { color: #3b82f6; }
+  .au-item .au-icon.bullet { color: #111111; }
+
+  /* -- INFO BOXES -- */
+  .au-info { border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
+  .au-info:last-child { margin-bottom: 0; }
+  .au-info-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin: 0 0 8px; }
+  .au-info p { font-size: 14px; line-height: 1.75; margin: 0; color: #1a1a1a; }
+  .au-info.grey   { background: #f0f0f0; }
+  .au-info.green  { background: #dcfce7; }
+  .au-info.blue   { background: #dbeafe; }
+
+  /* -- STAT ROW -- */
+  .au-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: #111111; border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+  .au-stat { padding: 24px 20px; text-align: center; border-right: 1px solid rgba(229,224,216,0.10); }
+  .au-stat:last-child { border-right: none; }
+  .au-stat-num  { font-size: 28px; font-weight: 200; color: #E5E0D8; letter-spacing: -1px; display: block; line-height: 1; margin-bottom: 6px; }
+  .au-stat-label { font-size: 10px; font-weight: 600; color: rgba(229,224,216,0.4); text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* -- GREEN BENEFITS CARD -- */
+  .au-benefits { background: #dcfce7; border-radius: 10px; padding: 28px 28px 24px; margin-bottom: 16px; }
+  .au-benefits-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #166534; margin: 0 0 18px; }
+
+  /* -- VALUE CARDS -- */
+  .au-value-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .au-value-card { background: #f0f0f0; border-radius: 10px; padding: 24px; }
+  .au-value-icon { font-size: 24px; margin-bottom: 12px; display: block; }
+  .au-value-title { font-size: 15px; font-weight: 700; color: #111111; margin: 0 0 8px; letter-spacing: -0.3px; }
+  .au-value-body { font-size: 13.5px; color: #4a4a4a; line-height: 1.7; margin: 0; }
+
+  /* -- CONTACT CARD -- */
+  .au-contact-card { background: #111111; border-radius: 10px; padding: 32px; }
+  .au-contact-card-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 12px; }
+  .au-contact-card h3 { font-size: 22px; font-weight: 300; color: #E5E0D8; margin: 0 0 8px; letter-spacing: -0.5px; }
+  .au-contact-card p { font-size: 14px; color: rgba(229,224,216,0.5); margin: 0 0 24px; line-height: 1.65; }
+  .au-contact-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .au-contact-btn { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16); color: #E5E0D8; font-size: 13.5px; font-weight: 600; padding: 12px 22px; border-radius: 8px; text-decoration: none; transition: background .15s; }
+  .au-contact-btn:hover { background: rgba(255,255,255,0.18); }
+  .au-contact-detail { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; }
+  .au-contact-box { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 14px 16px; }
+  .au-contact-box-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 6px; }
+  .au-contact-box p { font-size: 13px; color: rgba(229,224,216,0.55); margin: 0; line-height: 1.6; }
+
+  /* -- PAGE FOOTER -- */
+  .au-footer { background: #111111; border-top: 1px solid #222222; padding: 28px 48px; text-align: center; }
+  .au-footer p { margin: 0 0 4px; }
+  .au-footer p:last-child { margin: 0; }
+
+  /* -- RESPONSIVE -- */
+  @media (max-width: 900px) {
+    .au-layout { grid-template-columns: 1fr; }
+    .au-nav { display: none; }
+    .au-content { padding: 32px 24px 64px; }
+    .au-hero { padding: 56px 24px 48px; }
+    .au-grid-2 { grid-template-columns: 1fr; }
+    .au-grid-3 { grid-template-columns: 1fr; }
+    .au-cat-grid { grid-template-columns: 1fr 1fr; }
+    .au-value-grid { grid-template-columns: 1fr; }
+    .au-dark-grid { grid-template-columns: 1fr; }
+    .au-stats { grid-template-columns: 1fr 1fr; }
+    .au-stat { border-right: none; border-bottom: 1px solid rgba(229,224,216,0.10); }
+    .au-stat:last-child { border-bottom: none; }
+    .au-contact-detail { grid-template-columns: 1fr; }
+    .au-footer { padding: 24px; }
+  }
+  @media (max-width: 540px) {
+    .au-cat-grid { grid-template-columns: 1fr; }
+    .au-stats { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="au-page">
+  <div class="au-hero">
+    <p class="au-hero-eyebrow">Who we are</p>
+    <h1>About <em>Us</em></h1>
+    <p class="au-hero-sub"><em>[ONE-LINE PROMISE].</em> [HERO SUBTEXT: the frustration you solve, in one or two sentences.]</p>
+    <div class="au-pills">
+      <span class="au-pill">[PILL 1]</span>
+      <span class="au-pill">[PILL 2]</span>
+      <span class="au-pill">[PILL 3]</span>
+      <span class="au-pill">[PILL 4]</span>
+    </div>
+  </div>
+
+  <div class="au-layout">
+    <nav class="au-nav" aria-label="About sections">
+      <p class="au-nav-label">On this page</p>
+      <a href="#our-story"><span class="au-nav-num">01</span> Our Story</a>
+      <a href="#what-we-offer"><span class="au-nav-num">02</span> What We Curate</a>
+      <a href="#why-brand"><span class="au-nav-num">03</span> Our Philosophy</a>
+      <a href="#our-values"><span class="au-nav-num">04</span> Our Values</a>
+      <a href="#our-commitment"><span class="au-nav-num">05</span> Ownership &amp; Structure</a>
+      <a href="#contact"><span class="au-nav-num">06</span> Contact &amp; Community</a>
+    </nav>
+
+    <div class="au-content">
+      <!-- 01 -->
+      <div class="au-section" id="our-story">
+        <div class="au-section-header"><span class="au-section-tag">01</span><h2>Our Story</h2></div>
+        <div class="au-dark">
+          <p class="au-dark-eyebrow">Why [BRAND] exists</p>
+          <h3>[ONE-LINE POSITIONING with <em>emphasis</em>.]</h3>
+          <p>[ORIGIN PARAGRAPH 1 — the real founding frustration, told plainly.]</p>
+          <p>[ORIGIN PARAGRAPH 2 — what you do about it.]</p>
+          <p>[ORIGIN PARAGRAPH 3 — the range / promise.]</p>
+          <div class="au-dark-grid">
+            <div class="au-dark-box"><p class="au-dark-box-label">Our mission</p><p>[MISSION — one sentence.]</p></div>
+            <div class="au-dark-box"><p class="au-dark-box-label">How we do it</p><p>[METHOD — one sentence.]</p></div>
+          </div>
+        </div>
+        <div class="au-blockquote">
+          <p>&ldquo;[PULL QUOTE — the brand belief in one line.]&rdquo;</p>
+          <cite>The [BRAND] Team</cite>
+        </div>
+        <div class="au-stats">
+          <div class="au-stat"><span class="au-stat-num">[STAT1]</span><span class="au-stat-label">[LABEL1]</span></div>
+          <div class="au-stat"><span class="au-stat-num">[STAT2]</span><span class="au-stat-label">[LABEL2]</span></div>
+          <div class="au-stat"><span class="au-stat-num">[STAT3]</span><span class="au-stat-label">[LABEL3]</span></div>
+          <div class="au-stat"><span class="au-stat-num">[STAT4]</span><span class="au-stat-label">[LABEL4]</span></div>
+        </div>
+        <p class="au-body">We operate as [ENTITY], registered in [CITY], [STATE], [structure sentence — how management + supply chain fit together].</p>
+      </div>
+
+      <!-- 02 -->
+      <div class="au-section" id="what-we-offer">
+        <div class="au-section-header"><span class="au-section-tag">02</span><h2>What We Curate</h2></div>
+        <p class="au-lead">[LEAD — one or two sentences on the breadth of what you carry.]</p>
+        <p class="au-body">[BODY — how you curate, and the standard you hold.]</p>
+        <div class="au-cat-grid">
+          <div class="au-cat-card"><span class="au-cat-emoji">&#128717;</span><span class="au-cat-name">[CATEGORY 1]</span><span class="au-cat-desc">[one line]</span></div>
+          <div class="au-cat-card"><span class="au-cat-emoji">&#127968;</span><span class="au-cat-name">[CATEGORY 2]</span><span class="au-cat-desc">[one line]</span></div>
+          <div class="au-cat-card"><span class="au-cat-emoji">&#128132;</span><span class="au-cat-name">[CATEGORY 3]</span><span class="au-cat-desc">[one line]</span></div>
+          <div class="au-cat-card" style="background:#111111;"><span class="au-cat-emoji">&#10024;</span><span class="au-cat-name" style="color:#E5E0D8;">And much more&hellip;</span><span class="au-cat-desc" style="color:rgba(229,224,216,0.55);">[expansion note]</span></div>
+        </div>
+        <div class="au-info grey">
+          <p class="au-info-label" style="color:#111111;">How we choose what we carry</p>
+          <p>[THREE-CRITERIA paragraph — quality, value, relevance.]</p>
+        </div>
+      </div>
+
+      <!-- 03 -->
+      <div class="au-section" id="why-brand">
+        <div class="au-section-header"><span class="au-section-tag">03</span><h2>Our Philosophy</h2></div>
+        <p class="au-lead">[LEAD — the two commitments behind everything you do.]</p>
+        <div class="au-grid-2" style="margin-bottom:16px;">
+          <div class="au-card grey"><p class="au-card-label">Pillar One</p><h4>[PILLAR 1 TITLE]</h4><p>[pillar 1 body]</p></div>
+          <div class="au-card grey"><p class="au-card-label">Pillar Two</p><h4>[PILLAR 2 TITLE]</h4><p>[pillar 2 body]</p></div>
+        </div>
+        <div class="au-benefits">
+          <p class="au-benefits-label">The [BRAND] promise, in practice</p>
+          <p class="au-item"><span class="au-icon green">&#10003;</span> <strong>[Benefit 1]</strong></p>
+          <p class="au-item"><span class="au-icon green">&#10003;</span> <strong>[Benefit 2]</strong></p>
+          <p class="au-item"><span class="au-icon green">&#10003;</span> <strong>[Benefit 3]</strong></p>
+        </div>
+        <div class="au-info blue">
+          <p class="au-info-label" style="color:#1e40af;">Why fair pricing matters</p>
+          <p>[PRICING EXPLANATION paragraph.]</p>
+        </div>
+      </div>
+
+      <!-- 04 -->
+      <div class="au-section" id="our-values">
+        <div class="au-section-header"><span class="au-section-tag">04</span><h2>Our Values</h2></div>
+        <p class="au-lead">[LEAD — who the brand is built for and the energy behind it.]</p>
+        <div class="au-value-grid">
+          <div class="au-value-card"><span class="au-value-icon">&#128293;</span><p class="au-value-title">[VALUE 1]</p><p class="au-value-body">[body]</p></div>
+          <div class="au-value-card"><span class="au-value-icon">&#127775;</span><p class="au-value-title">[VALUE 2]</p><p class="au-value-body">[body]</p></div>
+          <div class="au-value-card"><span class="au-value-icon">&#128155;</span><p class="au-value-title">[VALUE 3]</p><p class="au-value-body">[body]</p></div>
+          <div class="au-value-card"><span class="au-value-icon">&#128270;</span><p class="au-value-title">[VALUE 4]</p><p class="au-value-body">[body]</p></div>
+        </div>
+      </div>
+
+      <!-- 05 -->
+      <div class="au-section" id="our-commitment">
+        <div class="au-section-header"><span class="au-section-tag">05</span><h2>Ownership &amp; Structure</h2></div>
+        <p class="au-lead">[LEAD — who stands behind the storefront.]</p>
+        <div class="au-dark" style="margin-bottom:16px;">
+          <p class="au-dark-eyebrow">Who&rsquo;s behind [BRAND]</p>
+          <h3>[BRAND] is operated by <em>[ENTITY]</em>, a [STATE]-registered company.</h3>
+          <p>[STRUCTURE paragraph — management + supply chain + accountability.]</p>
+          <div class="au-dark-grid">
+            <div class="au-dark-box"><p class="au-dark-box-label">Management</p><p>[where operations are managed from]</p></div>
+            <div class="au-dark-box"><p class="au-dark-box-label">Supply chains</p><p>[sourcing network note]</p></div>
+            <div class="au-dark-box"><p class="au-dark-box-label">Compliant marketing</p><p>[claims + pricing comply with applicable law]</p></div>
+            <div class="au-dark-box"><p class="au-dark-box-label">No deceptive practices</p><p>[no drip pricing, fake reviews, false scarcity]</p></div>
+          </div>
+        </div>
+        <div class="au-info blue">
+          <p class="au-info-label" style="color:#1e40af;">A note on our legal entity</p>
+          <p>[BRAND] is operated by <strong>[ENTITY]</strong>, a [STATE]-registered entity, at <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a>. [Closing accountability sentence]</p>
+        </div>
+        <div class="au-info green" style="margin-top:0;">
+          <p class="au-info-label" style="color:#166534;">Our return &amp; satisfaction commitment</p>
+          <p>[RETURN COMMITMENT paragraph — window, no restocking fee, how you make it right.]</p>
+        </div>
+      </div>
+
+      <!-- 06 -->
+      <div class="au-section" id="contact">
+        <div class="au-section-header"><span class="au-section-tag">06</span><h2>Contact &amp; Community</h2></div>
+        <p class="au-lead">[LEAD — invite contact, mention socials.]</p>
+        <div class="au-contact-card">
+          <p class="au-contact-card-eyebrow">Get in touch with [BRAND]</p>
+          <h3>Talk directly with our team.</h3>
+          <p>[Support hours + response-time note.]</p>
+          <div class="au-contact-row">
+            <a href="mailto:[EMAIL]" class="au-contact-btn">&#9993;&nbsp; [EMAIL]</a>
+            <a href="tel:[PHONE_TEL]" class="au-contact-btn">&#9990;&nbsp; [PHONE]</a>
+            <a href="[PINTEREST_URL]" target="_blank" rel="noopener" class="au-contact-btn">&#128204;&nbsp; Pinterest</a>
+            <a href="[FACEBOOK_URL]" target="_blank" rel="noopener" class="au-contact-btn">&#128101;&nbsp; Facebook</a>
+          </div>
+          <div class="au-contact-detail">
+            <div class="au-contact-box"><p class="au-contact-box-label">Registered business address</p><p>[ENTITY]<br>[ADDRESS_LINE1]<br>[ADDRESS_LINE2]<br>[COUNTRY]</p></div>
+            <div class="au-contact-box"><p class="au-contact-box-label">Support hours &amp; response times</p><p>[hours + response note]</p></div>
+          </div>
+        </div>
+        <div class="au-info grey" style="margin-top:16px;">
+          <p class="au-info-label" style="color:#111111;">Stay in the loop</p>
+          <p>Follow <strong>[SOCIAL_HANDLE]</strong> on <a href="[PINTEREST_URL]" target="_blank" rel="noopener" style="color:#111111; font-weight:700; text-decoration:none; border-bottom:1px solid #111111;">Pinterest</a> or <a href="[FACEBOOK_URL]" target="_blank" rel="noopener" style="color:#111111; font-weight:700; text-decoration:none; border-bottom:1px solid #111111;">Facebook</a>. Read real reviews on <a href="[TRUSTPILOT_URL]" target="_blank" rel="noopener" style="color:#111111; font-weight:700; text-decoration:none; border-bottom:1px solid #111111;">Trustpilot</a>. Or email us directly at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:700; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="au-footer">
+    <p style="font-size:12px; font-weight:600; color:#E5E0D8;">&copy; [YEAR] [BRAND], [ENTITY]</p>
+    <p style="font-size:11.5px; color:rgba(229,224,216,0.55);"><a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a></p>
+    <p style="font-size:11.5px; color:rgba(229,224,216,0.4);"><a href="tel:[PHONE_TEL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">Tel: [PHONE]</a> &nbsp;&middot;&nbsp; <a href="mailto:[EMAIL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[EMAIL]</a> &nbsp;&middot;&nbsp; [DOMAIN]</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.au-nav a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  var sections = document.querySelectorAll('.au-section');
+  var navLinks = document.querySelectorAll('.au-nav a');
+  window.addEventListener('scroll', function() {
+    var scrollY = window.scrollY + 80;
+    sections.forEach(function(section) {
+      if (section.offsetTop <= scrollY && section.offsetTop + section.offsetHeight > scrollY) {
+        navLinks.forEach(function(l) { l.classList.remove('active'); });
+        var active = document.querySelector('.au-nav a[href="#' + section.id + '"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  });
+</script>

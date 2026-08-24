@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Order — Processing Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F1EA;
+    --card:#FFFFFF;
+    --ink:#26251F;
+    --muted:#78756B;
+    --line:#E4E0D6;
+    --green:#5C8A2E;
+    --green-deep:#3F6B1D;
+    --green-soft:#E6F0DA;
+    --amber:#9A6A08;
+    --amber-soft:#F3E7CB;
+    --red:#A6362D;
+    --red-soft:#F3DCD8;
+    --blue:#2C6E86;
+    --blue-soft:#DCEAF0;
+    --grey-soft:#EAE8E1;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+    --sans:'Inter',system-ui,sans-serif;
+    --shadow:0 1px 2px rgba(38,37,31,.05),0 6px 20px rgba(38,37,31,.07);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:36px 20px 72px}
+
+  header{margin-bottom:8px}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  h1{font-size:clamp(28px,5vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+  .sub{margin:12px 0 0;color:var(--muted);font-size:15.5px;max-width:56ch}
+
+  .banner{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
+    background:var(--green-soft);color:var(--green-deep);border-radius:14px;padding:16px;margin:26px 0 6px;text-align:center}
+  .banner .bt{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+  .banner .bs{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+  .banner svg{width:17px;height:17px}
+
+  .bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:20px 2px 14px}
+  .legend{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;flex-wrap:wrap;gap:14px}
+  .lg{display:inline-flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.06em}
+  .lg .d{width:9px;height:9px;border-radius:99px;display:inline-block}
+  .d.g{background:var(--green)} .d.a{background:var(--amber)} .d.r{background:var(--red)} .d.b{background:var(--blue)}
+  .toggleall{font-family:var(--sans);font-size:13px;font-weight:600;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer;transition:.15s}
+  .toggleall:hover{color:var(--ink);border-color:#cfcabb}
+  .toggleall:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+  .step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0;box-shadow:var(--shadow);overflow:hidden}
+  .step::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+    background:linear-gradient(var(--green),var(--green-soft))}
+  .step[data-accent="amber"]::before{background:linear-gradient(var(--amber),var(--amber-soft))}
+  .step[data-accent="blue"]::before{background:linear-gradient(var(--blue),var(--blue-soft))}
+
+  .shead{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:transparent;border:0;cursor:pointer;
+    font-family:inherit;color:inherit;padding:18px 20px 18px 24px}
+  .shead:focus-visible{outline:2px solid var(--green);outline-offset:-3px;border-radius:14px}
+  .badge{flex:0 0 auto;width:38px;height:38px;border-radius:99px;background:var(--green-soft);color:var(--green-deep);
+    display:grid;place-items:center;font-weight:700;font-size:16px}
+  .step[data-accent="amber"] .badge{background:var(--amber-soft);color:var(--amber)}
+  .step[data-accent="blue"] .badge{background:var(--blue-soft);color:var(--blue)}
+  .stitle{font-weight:700;font-size:17px;letter-spacing:-.01em;flex:1;min-width:0}
+  .phase{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);background:var(--grey-soft);border-radius:99px;padding:5px 11px;white-space:nowrap}
+  .chev{flex:0 0 auto;width:20px;height:20px;color:var(--muted);transition:transform .22s}
+  .step.open .chev{transform:rotate(180deg)}
+
+  .sbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s ease}
+  .step.open .sbody{grid-template-rows:1fr}
+  .sbody>div{overflow:hidden}
+  .sinner{padding:2px 20px 22px 24px}
+  .when{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;
+    padding-left:54px}
+  .lede{margin:0 0 14px;padding-left:54px;font-size:15px;color:#43423a}
+
+  .rules{list-style:none;margin:0;padding:0}
+  .rule{display:flex;gap:12px;padding:11px 14px 11px 14px;border:1px solid var(--line);border-radius:11px;margin:8px 0;background:#FCFBF7}
+  .rule .dot{flex:0 0 auto;width:10px;height:10px;border-radius:99px;margin-top:6px}
+  .rule.green .dot{background:var(--green)} .rule.green{border-left:3px solid var(--green)}
+  .rule.amber .dot{background:var(--amber)} .rule.amber{border-left:3px solid var(--amber)}
+  .rule.red .dot{background:var(--red)} .rule.red{border-left:3px solid var(--red)}
+  .rule.blue .dot{background:var(--blue)} .rule.blue{border-left:3px solid var(--blue)}
+  .rule .txt{font-size:14.5px}
+  .rule .txt b{font-weight:700}
+  .rule .txt .then{color:var(--muted)}
+  .sub-rules{list-style:none;margin:8px 0 2px;padding:0 0 0 22px;border-left:2px dashed var(--line)}
+  .sub-rules li{font-size:14px;padding:5px 0;color:#43423a}
+  .sub-rules li b{font-weight:600}
+  .tagline{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+    padding:3px 8px;border-radius:6px;margin-right:7px}
+  .tagline.green{background:var(--green-soft);color:var(--green-deep)}
+  .tagline.amber{background:var(--amber-soft);color:var(--amber)}
+  .tagline.red{background:var(--red-soft);color:var(--red)}
+  .tagline.blue{background:var(--blue-soft);color:var(--blue)}
+  .why{margin:11px 0 2px;padding:11px 13px;background:var(--blue-soft);border-radius:10px;font-size:13.5px;color:#1f5266;line-height:1.55}
+  .why b{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;display:block;margin-bottom:3px;opacity:.9;font-weight:600}
+
+  footer{margin-top:30px;font-size:13px;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:18px}
+  footer code{font-family:var(--mono);font-size:12px;background:var(--card);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+  @media (max-width:560px){
+    .when,.lede{padding-left:0}
+    .phase{display:none}
+    .shead{padding:16px 16px 16px 20px;gap:12px}
+    .sinner{padding:2px 16px 20px 20px}
+  }
+  @media (prefers-reduced-motion:reduce){.sbody,.chev{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Standard Operating Procedure</p>
+    <h1>Open Order — Processing Flow</h1>
+    <p class="sub">How to work an open order to resolution on a Service Point store: timing, quotes, sourcing, and address fixes.</p>
+  </header>
+
+  <div class="bar">
+    <div class="legend">
+      <span class="lg"><span class="d g"></span>Proceed</span>
+      <span class="lg"><span class="d a"></span>Action / escalate</span>
+      <span class="lg"><span class="d r"></span>Refund</span>
+      <span class="lg"><span class="d b"></span>Check</span>
+    </div>
+    <button class="toggleall" id="toggleAll">Collapse all</button>
+  </div>
+
+  <div id="steps">
+
+    <!-- 1 -->
+    <section class="step open" data-accent="blue">
+      <button class="shead" aria-expanded="true">
+        <span class="badge">1</span>
+        <span class="stitle">Check timing &amp; payment method</span>
+        <span class="phase">Timing</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="sbody"><div><div class="sinner">
+        <p class="when">When · picking up any open order</p>
+        <p class="lede">Check the order date against the payment method to know how long it can stay open. Measure from the order's creation date.</p>
+        <ul class="rules">
+          <li class="rule blue"><span class="dot"></span><span class="txt"><b>If PayPal, Klarna or IDEAL</b> <span class="then">→ close within <b>36 hours</b> max.</span>
+            <ul class="sub-rules">
+              <li><span class="tagline blue">Follow up</span>Send an initial follow-up after 24 hours.</li>
+              <li><span class="tagline red">Close</span>No answer? Follow up again 12 hours later, then close it.</li>
+            </ul>
+            <div class="why"><b>Why so short</b>These methods mostly side with the customer, so a chargeback here could create a real risk of account suspension.</div>
+          </span></li>
+          <li class="rule blue"><span class="dot"></span><span class="txt"><b>If any other payment method (cards)</b> <span class="then">→ <b>48 hours</b> max.</span>
+            <ul class="sub-rules">
+              <li><span class="tagline blue">Follow up</span>Send an initial follow-up after 24 hours.</li>
+              <li><span class="tagline red">Close</span>No answer after another 24 hours → close it.</li>
+            </ul>
+            <div class="why"><b>Why longer</b>Cards give us more room, and Disputifier is there to "protect" us if a dispute happens.</div>
+          </span></li>
+        </ul>
+      </div></div></div>
+    </section>
+
+    <!-- 2 -->
+    <section class="step open">
+      <button class="shead" aria-expanded="true">
+        <span class="badge">2</span>
+        <span class="stitle">Confirm it's a Service Point store</span>
+        <span class="phase">Scope</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="sbody"><div><div class="sinner">
+        <p class="when">When · before working the order</p>
+        <p class="lede">Check whether the order belongs to a store that's on Service Points. This decides how it's supplied.</p>
+        <ul class="rules">
+          <li class="rule green"><span class="dot"></span><span class="txt"><b>If it's a Service Point store</b> <span class="then">→ continue to the quote check (step 3).</span></span></li>
+          <li class="rule amber"><span class="dot"></span><span class="txt"><b>If it isn't</b> <span class="then">→ the order is supplied by an <b>individual supplier</b>:</span>
+            <ul class="sub-rules">
+              <li><span class="tagline amber">Contact supplier</span>Go to the supplier's Discord channel directly and message them asking for an update on the order.</li>
+            </ul>
+          </span></li>
+        </ul>
+      </div></div></div>
+    </section>
+
+    <!-- 3 -->
+    <section class="step open">
+      <button class="shead" aria-expanded="true">
+        <span class="badge">3</span>
+        <span class="stitle">Quote &amp; status check</span>
+        <span class="phase">Quote</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="sbody"><div><div class="sinner">
+        <p class="when">When · order is in scope</p>
+        <p class="lede">Open the order and check the product's quote.</p>
+        <ul class="rules">
+          <li class="rule green"><span class="dot"></span><span class="txt"><b>If the quote is already accepted</b> <span class="then">→ check for an address issue (step 5). If the address is clean and status shows <b>Processing</b>, the order is good — nothing to do.</span></span></li>
+          <li class="rule amber"><span class="dot"></span><span class="txt"><b>If it's Processing but has no tracking ID after 3–4 days</b> <span class="then">→ chase the shipment:</span>
+            <ul class="sub-rules">
+              <li><span class="tagline amber">Check payment</span>Confirm whether the order is paid for on Service Points.</li>
+              <li><span class="tagline amber">Message supplier</span>If it's paid → message the supplier directly on Slack and ask why it hasn't been shipped out and why there's no tracking number.</li>
+            </ul>
+          </span></li>
+          <li class="rule amber"><span class="dot"></span><span class="txt"><b>If a quote exists but isn't accepted</b> <span class="then">→ check the selling price and margin <b>before</b> accepting:</span>
+            <ul class="sub-rules">
+              <li><span class="tagline green">Accept</span>Healthy margin → accept the quote.</li>
+              <li><span class="tagline amber">Accept anyway</span>Lower margin but still not a loss → accept it and ship the order out. Better than losing the whole order over a reduced margin.</li>
+              <li><span class="tagline red">Check first</span>A complete loss → don't proceed alone. Cross-check with <b>Sarah or Mehdi</b> and get confirmation before proceeding (or not).</li>
+            </ul>
+            <div class="why"><b>Why we change the price in Shopify</b>To protect against losses or reduced margins on future orders — not just this one.</div>
+          </span></li>
+          <li class="rule blue"><span class="dot"></span><span class="txt"><b>If the status isn't Processing</b> <span class="then">→ re-check the quote: if there's one to accept, run the margin check above; if there's no quote or the variant is OOS, go to step 4.</span></span></li>
+        </ul>
+      </div></div></div>
+    </section>
+
+    <!-- 4 -->
+    <section class="step open" data-accent="amber">
+      <button class="shead" aria-expanded="true">
+        <span class="badge">4</span>
+        <span class="stitle">No quote or variant OOS — requote</span>
+        <span class="phase">Sourcing</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="sbody"><div><div class="sinner">
+        <p class="when">When · no quote, or a quote exists but the variant is out of stock</p>
+        <p class="lede">Send the product name and store name to all suppliers. Reference the placed order and ask if they can requote it — urgently.</p>
+        <ul class="rules">
+          <li class="rule green"><span class="dot"></span><span class="txt"><b>If a quote comes back</b> <span class="then">→ accept it.</span></span></li>
+          <li class="rule amber"><span class="dot"></span><span class="txt"><b>If no quote within 4–5 hours, or suppliers can't quote</b> <span class="then">→ ask CS to check with the customer:</span>
+            <ul class="sub-rules">
+              <li><span class="tagline green">Offer</span>Will the customer accept an alternative product, or a refund via coupon code?</li>
+              <li><span class="tagline red">Refund</span>No customer response within 24 hours → refund the customer directly.</li>
+            </ul>
+          </span></li>
+        </ul>
+      </div></div></div>
+    </section>
+
+    <!-- 5 -->
+    <section class="step open" data-accent="amber">
+      <button class="shead" aria-expanded="true">
+        <span class="badge">5</span>
+        <span class="stitle">Address issues</span>
+        <span class="phase">Address</span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="sbody"><div><div class="sinner">
+        <p class="when">When · the order has an address problem</p>
+        <p class="lede">Check the address errors and see whether it's something you can fix — e.g. a house number on a different line, or an obvious typo.</p>
+        <ul class="rules">
+          <li class="rule green"><span class="dot"></span><span class="txt"><b>If you can fix it</b> <span class="then">→ correct the address on the Shopify order and carry on with the status check.</span></span></li>
+          <li class="rule amber"><span class="dot"></span><span class="txt"><b>If it can't be fixed by us</b> <span class="then">→ flag CS immediately and get the correct address:</span>
+            <ul class="sub-rules">
+              <li><span class="tagline amber">Escalate</span>Global Support on WhatsApp, Inbox Unity on Slack. Ask them to get the right address, then add a comment on the Shopify order that it's done.</li>
+              <li><span class="tagline red">Refund &amp; close</span>If the order's been open more than 3 days → wait 1 day for a customer response → if still nothing, refund and close.</li>
+            </ul>
+          </span></li>
+        </ul>
+      </div></div></div>
+    </section>
+
+  </div>
+
+  <footer>
+    <p>Generic, reusable template — tune the thresholds to your operation: the <code>48h</code> / <code>3-day</code> windows, the <code>4–5h</code> supplier wait, the <code>24h</code> customer wait, your margin floor, and the CS channels. The step logic is the fixed part; the numbers are yours to set.</p>
+  </footer>
+</div>
+
+<script>
+  const steps = [...document.querySelectorAll('.step')];
+  steps.forEach(step=>{
+    const head = step.querySelector('.shead');
+    head.addEventListener('click', ()=>{
+      const open = step.classList.toggle('open');
+      head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      syncToggleLabel();
+    });
+  });
+
+  const toggleAll = document.getElementById('toggleAll');
+  function syncToggleLabel(){
+    const anyOpen = steps.some(s=>s.classList.contains('open'));
+    toggleAll.textContent = anyOpen ? 'Collapse all' : 'Expand all';
+  }
+  toggleAll.addEventListener('click', ()=>{
+    const anyOpen = steps.some(s=>s.classList.contains('open'));
+    steps.forEach(s=>{
+      s.classList.toggle('open', !anyOpen);
+      s.querySelector('.shead').setAttribute('aria-expanded', (!anyOpen).toString());
+    });
+    syncToggleLabel();
+  });
+  syncToggleLabel();
+</script>
+</body>
+</html>

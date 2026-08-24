@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — Added to Cart but Not Sold</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --pm:#534ab7;--pmbg:#eeedfe;--pmln:#7f77dd;
+  --sc:#0f6e56;--scbg:#e1f5ee;--scln:#1d9e75;
+  --price:#854f0b;--pricebg:#faeeda;--priceln:#ba7517;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --auto:#185fa5;--autobg:#e6f1fb;--autoln:#378add;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --neu:#5f5e5a;--neubg:#f1efe8;--neuln:#b4b2a9;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px}
+ .wrap{max-width:900px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:680px}
+ .principles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+ @media(max-width:720px){.principles{grid-template-columns:1fr}}
+ .prin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+ .prin .h{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:5px}
+ .prin .t{font-size:13.5px}.prin b{color:var(--price)}
+ section{margin-top:30px}
+ .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+ .sh h2{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+ .sh .who{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ .sdesc{font-size:13.5px;color:var(--muted);margin:8px 0 16px}
+ .report{background:var(--autobg);border:1px solid var(--autoln);border-radius:12px;padding:13px 16px}
+ .report .h{font-weight:700;color:var(--auto);font-size:14px;margin-bottom:6px}
+ .report ul{margin:6px 0 0;padding-left:18px;font-size:13px}.report li{margin:3px 0}
+ .report code{font-family:var(--mono);font-size:12px;background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+ .signal{display:inline-block;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--sc);background:var(--scbg);border:1px solid var(--scln);border-radius:5px;padding:2px 8px;margin-left:6px}
+ .decision{background:var(--neubg);border:1px solid var(--neuln);border-radius:12px;padding:12px 15px;text-align:center;font-weight:600;font-size:14px;margin-top:14px}
+ .decision .dl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+ .branches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+ @media(max-width:720px){.branches{grid-template-columns:1fr}}
+ .branch{border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+ .branch .cond{padding:9px 13px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#fff}
+ .branch.b-below .cond{background:var(--red)}
+ .branch.b-in .cond{background:var(--sc)}
+ .branch.b-above .cond{background:var(--price)}
+ .branch .act{padding:11px 13px;font-size:13px}.branch .act b{color:var(--ink)}
+ .branch .own{padding:0 13px 11px;font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+ .check{margin-top:12px;border:1px dashed var(--neuln);background:#faf9f5;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--ink)}
+ .check .cl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:8px}
+ .check .ok{color:var(--live);font-weight:700}.check .no{color:var(--red);font-weight:700}
+ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{body{padding:0}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Product Ops · SOP 3 of 3</p>
+  <h1>Added to cart but <span class="accent">not sold</span></h1>
+  <p class="sub">How to react when a live product gets added to cart but doesn't convert. The add-to-cart signals real demand — the blocker is almost always price, so we route by where the margin sits and act to unlock the sale.</p>
+  <div class="principles">
+   <div class="prin"><div class="h">Margin target</div><div class="t">Gross-profit <b>range set per store</b> (e.g. 65–70%). Any revised price must land inside that store's band.</div></div>
+   <div class="prin"><div class="h">Signal</div><div class="t">Add-to-cart without checkout = <b>intent is there, price isn't</b>. Treat it as a strong prompt to act on cost or price.</div></div>
+  </div>
+ </header>
+
+ <section>
+  <div class="sh"><h2>Trigger</h2><span class="who">PM · Supply Chain</span></div>
+  <p class="sdesc">A live product shows add-to-cart events but no completed sales over the review window.</p>
+  <div class="report">
+   <div class="h">Row per product <span class="signal">ATC &gt; 0 · sales = 0</span></div>
+   <ul>
+    <li><code>product name</code></li>
+    <li><code>live price</code></li>
+    <li><code>COGS</code></li>
+    <li><code>add-to-cart count</code> vs <code>sales = 0</code></li>
+    <li><code>margin check</code> — where it falls vs the store's range</li>
+   </ul>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh"><h2>Decision — where is the margin?</h2><span class="who">PM · Supply Chain</span></div>
+  <p class="sdesc">The product has demand, so unlock the sale by acting on margin. Route by where the current margin sits against the store's range.</p>
+  <div class="decision"><div class="dl">Decision · margin vs the store's range</div>Where does the current margin fall?</div>
+  <div class="branches">
+   <div class="branch b-in">
+     <div class="cond">Within range — but not selling</div>
+     <div class="act"><b>Renegotiate COGS</b> with the supplier. A lower cost creates room to drop the price while staying in range — then lower the selling price to convert.</div>
+     <div class="own">Supply Chain → Product Management</div>
+   </div>
+   <div class="branch b-above">
+     <div class="cond">Above range</div>
+     <div class="act"><b>Lower the price.</b> The extra margin is headroom — bring the price down toward the range to trigger the sale.</div>
+     <div class="own">Product Management</div>
+   </div>
+   <div class="branch b-below">
+     <div class="cond">Below range</div>
+     <div class="act"><b>Reassess the price.</b> Re-price from COGS to bring the margin back into the store's range before doing anything else.</div>
+     <div class="own">Product Management</div>
+   </div>
+  </div>
+  <div class="check"><span class="cl">Check · PM</span>After the change, margin is <span class="ok">inside the store's range</span> and the price is lower / more competitive. If it still has add-to-carts and no sales next cycle → <span class="no">renegotiate COGS again</span> and reassess the price lower.</div>
+ </section>
+
+ <footer>Ecomvest product-ops · SOP 3 — added to cart but not sold · margin range set per store (e.g. 65–70%) · demand is proven, act on price. See SOP 1 (new products) and SOP 2 (backlog cleaning).</footer>
+</div></body></html>

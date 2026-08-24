@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store Dispute Health Checklist</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --am:#1f3a5f;--ambg:#e7edf4;--amln:#4a6a92;
+  --price:#854f0b;--pricebg:#faeeda;--priceln:#ba7517;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --auto:#185fa5;--autobg:#e6f1fb;--autoln:#378add;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ html{background:var(--paper)}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 80px;min-height:100%}
+ .wrap{max-width:840px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:680px}
+ .idfields{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+ .idf{flex:1;min-width:170px;display:flex;flex-direction:column;gap:4px}
+ .idf span{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ .idf input{border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:14px;font-family:var(--sans);background:var(--panel);color:var(--ink)}
+ .idf input:focus{outline:none;border-color:var(--amln)}
+ /* thresholds */
+ .thblock{margin-top:22px}
+ .thead{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:8px}
+ .throw{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+ .throw .lab{font-size:13px}.throw .lab b{color:var(--ink)}.throw .lab .sm{display:block;font-size:11px;color:var(--muted);font-family:var(--mono)}
+ .throw input{width:78px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:14px;font-family:var(--mono);text-align:right;background:#fff;color:var(--ink)}
+ .throw input:focus{outline:none;border-color:var(--amln)}
+ .throw .verdict{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.03em;padding:4px 9px;border-radius:6px;white-space:nowrap;min-width:96px;text-align:center}
+ .v-ok{background:var(--livebg);color:var(--live)}
+ .v-watch{background:var(--pricebg);color:var(--price)}
+ .v-kill{background:var(--redbg);color:var(--red)}
+ .v-none{background:var(--ambg);color:var(--muted)}
+ .health{margin-top:16px;border-radius:12px;padding:14px 18px;font-size:15px;font-weight:800;border:2px solid;display:flex;align-items:center;gap:12px}
+ .health .ico{font-size:20px}
+ .health.ok{background:var(--livebg);border-color:var(--liveln);color:var(--live)}
+ .health.watch{background:var(--pricebg);border-color:var(--priceln);color:var(--price)}
+ .health.kill{background:var(--redbg);border-color:var(--redln);color:var(--red)}
+ .health .h2b{font-weight:600;font-size:12.5px;letter-spacing:0;display:block;margin-top:2px}
+ .btns{display:flex;gap:8px;margin-top:14px}
+ .btn{font-family:var(--mono);font-size:11px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 12px;cursor:pointer}
+ .btn:hover{border-color:var(--navy);color:var(--navy)}
+ /* action sections */
+ section{margin-top:26px}
+ .sh{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+ .sh .sc{font-size:10px;color:var(--muted);font-weight:600}
+ .group{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+ .item{display:flex;align-items:flex-start;gap:12px;padding:11px 15px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .1s}
+ .item:last-child{border-bottom:none}
+ .item:hover{background:#fbfaf7}
+ .item input{appearance:none;-webkit-appearance:none;width:19px;height:19px;border:1.5px solid var(--amln);border-radius:5px;margin:1px 0 0;flex:none;cursor:pointer;position:relative;background:#fff}
+ .item input:checked{background:var(--live);border-color:var(--live)}
+ .item input:checked::after{content:'';position:absolute;left:5.5px;top:2px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+ .item .txt{font-size:13.5px}
+ .item.done .txt{color:var(--muted);text-decoration:line-through}
+ .item .note{display:block;font-size:11.5px;color:var(--muted);margin-top:2px;text-decoration:none}
+ .corrective .sh{color:var(--red)}
+ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{html,body{background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.btns{display:none}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Product Ops</p>
+  <h1>Store <span class="accent">dispute health</span> checklist</h1>
+  <p class="sub">Enter the store's current rates to see if it's on the right side of every threshold, then work through the preventive actions. If any line is red, the corrective actions kick in. Thresholds match the Dispute Management engine.</p>
+  <div class="idfields">
+   <label class="idf"><span>Store name</span><input type="text" id="storeName" placeholder="e.g. eva-mode.com"></label>
+   <label class="idf"><span>Category</span><input type="text" id="cat" placeholder="fashion / lighting / …"></label>
+   <label class="idf"><span>Date checked</span><input type="text" id="dt" placeholder="DD/MM/YYYY"></label>
+  </div>
+ </header>
+
+ <!-- THRESHOLD CHECK -->
+ <div class="thblock">
+  <div class="thead">1 · Threshold check — enter current rates (%)</div>
+  <div id="throws"></div>
+  <div class="health kill" id="health"><span class="ico">⚠</span><span id="healthtxt">Enter rates above to get the store's dispute-health verdict.</span></div>
+  <div class="btns"><button class="btn" id="reset">Reset</button><button class="btn" id="print">Print</button></div>
+ </div>
+
+ <div id="actions"></div>
+
+ <footer>Ecomvest · store dispute-health checklist · thresholds mirror the Dispute Management engine · prevention is the main goal.</footer>
+</div>
+<script>
+// threshold rows: label, sublabel, warn, kill (kill=null means no kill line, just warn), unit %
+const THRESHOLDS = [
+ {id:'snad', lab:'SNAD chargeback rate', sm:'kill > 1%', warn:0.7, kill:1},
+ {id:'inr', lab:'INR chargeback rate', sm:'kill > 2.5% (after fighting)', warn:1.8, kill:2.5},
+ {id:'refund', lab:'Refund rate', sm:'kill > 3%', warn:2, kill:3},
+ {id:'combined', lab:'Combined disputes + refunds', sm:'kill > 5%', warn:3.5, kill:5},
+ {id:'inq', lab:'Inquiry / RFI rate', sm:'investigate > 2%', warn:1.4, kill:2, invonly:true},
+ {id:'proc', lab:'Processor chargeback rate (worst processor)', sm:'act at 1% ceiling', warn:0.65, kill:1},
+];
+const tw=document.getElementById('throws');
+THRESHOLDS.forEach(t=>{
+ const row=document.createElement('div');row.className='throw';
+ row.innerHTML=`<div class="lab"><b>${t.lab}</b><span class="sm">${t.sm}</span></div>`+
+   `<input type="number" step="0.01" min="0" data-id="${t.id}" placeholder="—">`+
+   `<div class="verdict v-none" data-v="${t.id}">— </div>`;
+ tw.appendChild(row);
+});
+
+const inputs=[...document.querySelectorAll('.throw input')];
+function evalRates(){
+ let worst=0; // 0 ok,1 watch,2 kill
+ let any=false;
+ THRESHOLDS.forEach(t=>{
+  const el=document.querySelector(`input[data-id="${t.id}"]`);
+  const v=parseFloat(el.value);
+  const vd=document.querySelector(`[data-v="${t.id}"]`);
+  if(isNaN(v)){vd.className='verdict v-none';vd.textContent='—';return;}
+  any=true;
+  if(v>=t.kill){vd.className='verdict v-kill';vd.textContent=t.invonly?'INVESTIGATE':'KILL / ACT';worst=Math.max(worst,t.invonly?1:2);}
+  else if(v>=t.warn){vd.className='verdict v-watch';vd.textContent='WARNING';worst=Math.max(worst,1);}
+  else{vd.className='verdict v-ok';vd.textContent='HEALTHY';}
+ });
+ const h=document.getElementById('health'),ht=document.getElementById('healthtxt');
+ if(!any){h.className='health kill';ht.textContent='Enter rates above to get the store\u2019s dispute-health verdict.';return;}
+ if(worst===2){h.className='health kill';h.querySelector('.ico').textContent='✕';ht.innerHTML='<b>OFF TRACK — a kill/act line is crossed.</b><span class="h2b">Run the corrective actions below now.</span>';}
+ else if(worst===1){h.className='health watch';h.querySelector('.ico').textContent='!';ht.innerHTML='<b>WATCH — approaching a threshold.</b><span class="h2b">Tighten prevention; resolve open inquiries before they escalate.</span>';}
+ else{h.className='health ok';h.querySelector('.ico').textContent='✓';ht.innerHTML='<b>ON TRACK — all rates in the safe zone.</b><span class="h2b">Keep the preventive actions running.</span>';}
+}
+inputs.forEach(i=>i.addEventListener('input',evalRates));
+
+// action checklists
+const ACTIONS=[
+ {title:"2 · Preventive actions — always on", cls:"", items:[
+   {t:"Tracking notifications increased (shipped → in transit → out for delivery → delivered)"},
+   {t:"Tracking auto-uploaded to PayPal on every order"},
+   {t:"Supplier fulfils fast + quality reviewed before shipping"},
+   {t:"Clear delivery timeframe in the order-confirmation email"},
+   {t:"\u201cContact us before your bank\u201d line in delivery emails"},
+   {t:"Billing/statement descriptor set to the store name"},
+   {t:"Support contact visible on site + in every email"},
+   {t:"Dispute-prevention app (Disputifier) active"},
+   {t:"Inquiries / RFIs answered same-day (before they become chargebacks)"},
+   {t:"Weekly dispute review scheduled & happening"},
+ ]},
+ {title:"3 · Category actions — fashion", cls:"", items:[
+   {t:"Accurate size chart per product (cm + local EU/US/UK standard)"},
+   {t:"\u201cRuns small/large\u201d note where sizing is off"},
+   {t:"Honest colour & material; unedited colour photos"},
+   {t:"Model height / size-worn shown"},
+   {t:"Easy size-exchange path visible"},
+ ]},
+ {title:"3 · Category actions — lighting / electrical", cls:"", items:[
+   {t:"Correct voltage & plug for the destination market (or adapter included)"},
+   {t:"Breakage-safe packaging confirmed with supplier"},
+   {t:"Accurate size & brightness (lumens/W) with scale reference"},
+   {t:"Spec & compliance on page (bulb type, wattage, CE/UKCA)"},
+   {t:"Assembly / usage instructions included"},
+ ]},
+ {title:"4 · Processor-specific — PayPal & Klarna", cls:"", items:[
+   {t:"PayPal: tracking on every transaction"},
+   {t:"PayPal: inquiries resolved in the pre-claim window"},
+   {t:"Klarna: stricter delivery messaging + faster shipping"},
+   {t:"Klarna: RFIs answered fast with proof"},
+   {t:"BNPL limited on any high-dispute SKU (if needed)"},
+ ]},
+ {title:"5 · Corrective actions — if any line is red", cls:"corrective", items:[
+   {t:"Identify the product(s) driving the disputes (by SKU & reason)"},
+   {t:"Kill / pause the worst products", n:"per store-type rule: Google/SP kill · branded check supplier · single-product never kill"},
+   {t:"Pause ads on the offending product to stop new orders"},
+   {t:"Route new orders to a backup payment method to protect the processor"},
+   {t:"Log supplier-fault disputes & raise recovery claims"},
+   {t:"Renegotiate or switch supplier if one drives repeated SNAD"},
+   {t:"Pre-emptively resolve open late orders (apology / partial refund) before they dispute"},
+   {t:"Hold a slice of payouts as reserve while the store is dispute-prone"},
+ ]},
+];
+const actWrap=document.getElementById('actions');
+let idc=0;
+ACTIONS.forEach(g=>{
+ const sec=document.createElement('section');if(g.cls)sec.className=g.cls;
+ sec.innerHTML=`<div class="sh">${g.title} <span class="sc" data-role="sc">0/${g.items.length}</span></div>`;
+ const grp=document.createElement('div');grp.className='group';
+ g.items.forEach(it=>{
+  const id='a'+(idc++);
+  const row=document.createElement('label');row.className='item';
+  row.innerHTML=`<input type="checkbox" id="${id}"><span class="txt">${it.t}${it.n?`<span class="note">${it.n}</span>`:''}</span>`;
+  grp.appendChild(row);
+ });
+ sec.appendChild(grp);actWrap.appendChild(sec);
+});
+const boxes=[...document.querySelectorAll('.item input')];
+function upd(){
+ document.querySelectorAll('section').forEach(sec=>{
+  const bs=[...sec.querySelectorAll('input')];const d=bs.filter(b=>b.checked).length;
+  sec.querySelector('[data-role=sc]').textContent=`${d}/${bs.length}`;
+  bs.forEach(b=>b.closest('.item').classList.toggle('done',b.checked));
+ });
+}
+boxes.forEach(b=>b.addEventListener('change',upd));
+document.getElementById('reset').onclick=()=>{inputs.forEach(i=>i.value='');boxes.forEach(b=>b.checked=false);evalRates();upd();};
+document.getElementById('print').onclick=()=>window.print();
+evalRates();upd();
+</script>
+</body></html>

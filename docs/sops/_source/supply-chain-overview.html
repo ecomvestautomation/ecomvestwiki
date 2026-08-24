@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supply Chain SOP — Before / After (Service Points)</title>
+<style>
+:root{
+  --ink:#2c2c2a; --muted:#5f5e5a; --hint:#888780;
+  --line:#d8d6cc; --bg:#faf9f5; --card:#ffffff; --panel:#f6f4ee;
+  --blue:#378add; --blue-bg:#e6f1fb; --blue-tx:#0c447c;
+  --green:#639922; --green-bg:#eaf3de; --green-tx:#27500a;
+  --red:#e24b4a; --red-bg:#fcebeb; --red-tx:#791f1f;
+  --amber:#ba7517; --amber-bg:#faeeda; --amber-tx:#633806;
+  --teal:#1d9e75; --teal-bg:#e1f5ee; --teal-tx:#085041;
+  --font:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);margin:0;padding:40px 20px;line-height:1.65}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:26px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 8px;font-size:15px}
+.hint{color:var(--hint);font-size:13px;margin:0 0 22px}
+
+.timeline{background:var(--panel);border-radius:12px;padding:13px 20px;margin-bottom:22px;font-size:13.5px;color:var(--muted);line-height:1.6}
+.timeline b{color:var(--ink)}
+
+.controls{display:flex;gap:10px;margin:0 0 18px;flex-wrap:wrap;align-items:center}
+.btn{font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.diffkey{margin-left:auto;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:7px}
+.diffkey .chip{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--amber)}
+
+/* column headers */
+.heads{display:grid;grid-template-columns:1fr 1fr;gap:18px;position:sticky;top:0;background:var(--bg);
+  padding:8px 0 10px;z-index:5}
+.heads .h{font-size:14px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;
+  padding:10px 16px;border-radius:10px;text-align:center}
+.h.before{background:var(--red-bg);color:var(--red-tx)}
+.h.after{background:var(--green-bg);color:var(--green-tx)}
+.h small{display:block;font-size:11px;font-weight:600;opacity:.8;margin-top:2px;letter-spacing:.02em;text-transform:none}
+
+/* rows */
+.rows{display:flex;flex-direction:column;gap:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;position:relative}
+
+/* connector between the two boxes when they differ */
+.row.diff::before{content:"\2260";position:absolute;left:50%;top:22px;transform:translate(-50%,-50%);
+  width:20px;height:20px;border-radius:50%;background:var(--amber);z-index:3;
+  box-shadow:0 0 0 4px var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:12px;font-weight:700;line-height:1}
+
+.box{border-radius:14px;border:1px solid var(--line);background:var(--card);overflow:hidden;
+  transition:border-color .15s,box-shadow .15s;align-self:start}
+.box.open{box-shadow:0 4px 18px rgba(0,0,0,0.07)}
+.box.before{border-left:4px solid var(--red)}
+.box.after{border-left:4px solid var(--green)}
+.box.diff.before{border-color:#e6b9b9}
+.box.diff.after{border-color:#c6dfa0}
+.box.same{opacity:.96}
+
+.box-head{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;user-select:none}
+.num{flex:none;width:26px;height:26px;border-radius:50%;font-size:12.5px;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.before .num{background:var(--red-bg);color:var(--red-tx)}
+.after .num{background:var(--green-bg);color:var(--green-tx)}
+.box-title{flex:1;font-size:14.5px;font-weight:600;line-height:1.3}
+.badge{flex:none;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+  padding:2px 8px;border-radius:20px}
+.badge.changed{background:var(--amber-bg);color:var(--amber-tx)}
+.badge.kept{background:var(--panel);color:var(--hint)}
+.chev{flex:none;color:var(--hint);font-size:17px;transition:transform .22s}
+.box.open .chev{transform:rotate(180deg)}
+.box-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.box-body-inner{padding:0 16px 15px 16px;font-size:13.5px;color:var(--muted);line-height:1.65}
+.box-body-inner b{color:var(--ink);font-weight:600}
+.box-body-inner ul{margin:6px 0;padding-left:17px}
+.box-body-inner li{margin:3px 0}
+.box-body-inner .hl{background:var(--amber-bg);color:var(--amber-tx);border-radius:6px;padding:1px 6px;font-weight:600}
+
+/* impact + same */
+.impact{background:var(--red-bg);border-left:4px solid var(--red);border-radius:0 10px 10px 0;
+  padding:16px 20px;margin:26px 0 0;font-size:14px;color:var(--red-tx);line-height:1.7}
+.impact b{color:var(--red-tx)}
+.impact ul{margin:8px 0 0;padding-left:20px}
+.impact li{margin:4px 0}
+
+.foot{color:var(--hint);font-size:12px;margin-top:34px;padding-top:16px;border-top:1px solid var(--line)}
+
+@media(max-width:680px){
+  .heads{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .row.diff::before{display:none}
+  .box.before .box-title::before{content:"BEFORE · ";color:var(--red-tx);font-weight:700;font-size:11px}
+  .box.after .box-title::before{content:"AFTER · ";color:var(--green-tx);font-weight:700;font-size:11px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Supply Chain SOP &mdash; Before / After</h1>
+<p class="sub">Service Points order fulfillment, side by side. See exactly what improved at the end of June.</p>
+<p class="hint">Click any box to expand it. Rows marked <b>&#8800;</b> in the middle are where the process changed.</p>
+
+<div class="timeline">
+  <b>Before:</b> from the start &rarr; end of June &nbsp;&middot;&nbsp; <b>After:</b> current SOP, end of June onward. The 6-step sequence is the same on both sides &mdash; the highlighted rows are the fixes. Note: the <b>COGS target was corrected earlier, at the end of April</b>; the rest of the fixes came in at the end of June.
+</div>
+
+<div class="controls">
+  <button class="btn" id="expandAll">Expand all</button>
+  <button class="btn" id="collapseAll">Collapse all</button>
+  <button class="btn" id="diffOnly">Show changes only</button>
+  <span class="diffkey"><span class="chip"></span> &#8800; = changed between versions</span>
+</div>
+
+<div class="heads">
+  <div class="h before">&#9888; Before<small>up to end of June</small></div>
+  <div class="h after">&#10003; After<small>current SOP</small></div>
+</div>
+
+<div class="rows" id="rows"></div>
+
+<div class="impact">
+  <b>Why the old system caused problems.</b> Because quotes were approved only at order time (and against the wrong target), customers could place orders on products that:
+  <ul>
+    <li>had <b>no quote</b> yet,</li>
+    <li>were <b>out of stock</b>,</li>
+    <li>had a <b>price not yet revised</b> to meet target,</li>
+    <li>had an <b>unavailable variant</b>, or</li>
+    <li>were <b>sold to a country the supplier can't ship to</b>.</li>
+  </ul>
+  This created a large backlog and constant back-and-forth between Romy (SP account manager), suppliers, and the Supply Chain / Ops team. The current SOP prevents all of these by quoting before a product is buyable.
+</div>
+
+<p class="foot">Editable source &mdash; update directly in this HTML as the process evolves. Open in any browser; no software needed.</p>
+</div>
+
+<script>
+/* Each row: title, before body, after body, changed flag */
+const rows = [
+  {n:1, title:"Order comes in", changed:false,
+   before:`A customer places an order on a Service Points store &mdash; the trigger for fulfillment.`,
+   after:`A customer places an order on a Service Points store &mdash; the trigger for fulfillment.`},
+
+  {n:2, title:"Synced to Service Points", changed:false,
+   before:`The order syncs automatically from Shopify into the Service Points platform.`,
+   after:`The order syncs automatically from Shopify into the Service Points platform.`},
+
+  {n:3, title:"Quotation approval (COGS target)", changed:true,
+   before:`Auto-approval ran on a COGS target &mdash; but <span class="hl">the target was set wrong: COGS = 70%</span>, because we mistook COGS for the store's gross-profit-margin target.<br><br>So almost everything auto-approved, including products far outside our real margin. In practice we ended up approving <b>mostly manually</b>.`,
+   after:`<span class="hl">Fixed end of April.</span> Auto-approval target is now <span class="hl">set correctly &mdash; e.g. COGS &le; 30%</span> auto-approves; anything above goes to manual approval.<br><br>Auto-approval now protects margin instead of undermining it. (This COGS fix landed before the wider end-of-June overhaul.)`},
+
+  {n:4, title:"When quotes were approved", changed:true,
+   before:`Because of the wrong target, quotes were approved manually and <span class="hl">only once an order was placed</span> &mdash; done to avoid the huge workload from heavy product testing.<br><br>Result: constant back-and-forth with Romy, suppliers, and the Ops team, and a large backlog.`,
+   after:`New products go to bidding and are <span class="hl">quoted up front</span>, before they're buyable. Products without a valid quote stay Out Of Stock.<br><br>Result: customers can't order ahead of the quote; far less firefighting.`},
+
+  {n:5, title:"Processing & sourcing", changed:false,
+   before:`Once approved, the order moves to <b>Processing</b>. Agents source from the manufacturer and prepare shipping within the quoted processing time; a tracking number is added and synced to Shopify.<br><br>When approving manually you compare suppliers on fulfilment time, shipping time, and dispute rate &mdash; and can use the supplier chatbox for pictures and size guides.`,
+   after:`Once approved, the order moves to <b>Processing</b>. Agents source from the manufacturer and prepare shipping within the quoted processing time; a tracking number is added and synced to Shopify.<br><br>When approving manually you compare suppliers on fulfilment time, shipping time, and dispute rate &mdash; and can use the supplier chatbox for pictures and size guides.`},
+
+  {n:6, title:"Shipped & in transit", changed:false,
+   before:`Package ships and is on the move. The customer is notified at every step via the <b>17TRACK</b> plugin, each an email: information received, in transit, arrived in your country, out for delivery, delivered, and any issue.<br><br><b>CNY period:</b> an automated apology flow at 24h / 48h / 72h with a coupon code for the delay. Customers can always track via the confirmation email or the website.`,
+   after:`Package ships and is on the move. The customer is notified at every step via the <b>17TRACK</b> plugin, each an email: information received, in transit, arrived in your country, out for delivery, delivered, and any issue.<br><br><b>CNY period:</b> an automated apology flow at 24h / 48h / 72h with a coupon code for the delay. Customers can always track via the confirmation email or the website.`},
+
+  {n:7, title:"Delivered & returns policy", changed:false,
+   before:`Order delivered; customer gets the final notification.<br><br><b>Once shipped, orders can't be cancelled</b> (website policy). Customers can still return for a refund but must ship back to China. Since that's expensive, CS avoids full returns via discount codes, store credit, or partial refunds (customer keeps the product) &mdash; we absorb a small cost, avoid full refund + return shipping.`,
+   after:`Order delivered; customer gets the final notification.<br><br><b>Once shipped, orders can't be cancelled</b> (website policy). Customers can still return for a refund but must ship back to China. Since that's expensive, CS avoids full returns via discount codes, store credit, or partial refunds (customer keeps the product) &mdash; we absorb a small cost, avoid full refund + return shipping.`},
+
+  {n:8, title:"Cancellations (PayPal / Klarna)", changed:true,
+   before:`<span class="hl">No 48h cancellation rule.</span> Unfulfillable orders were left sitting open. CS handled them, but usually no agreement was reached, so the order was simply <b>closed after 180 days</b> per the open-orders closing flow.`,
+   after:`A <span class="hl">48h cancellation rule</span> applies to critical stores/methods (Vivo, Opulent &mdash; PayPal / Klarna): if there's no customer answer, refund within <b>48h MAX</b>.`},
+
+  {n:9, title:"Chargeback / return refunds from suppliers", changed:true,
+   before:`Supplier refunds on chargebacks/returns were pursued <span class="hl">only when CS requested it</span>.`,
+   after:`Still triggered by CS, <b>plus</b> the Supply Chain / Ops team now <span class="hl">proactively requests these refunds</span> from suppliers on SP.`}
+];
+
+const wrap = document.getElementById('rows');
+
+function box(side, r){
+  const changed = r.changed;
+  const body = side==='before'? r.before : r.after;
+  const el = document.createElement('div');
+  el.className = `box ${side} ${changed?'diff':'same'}`;
+  el.innerHTML = `
+    <div class="box-head">
+      <div class="num">${r.n}</div>
+      <div class="box-title">${r.title}</div>
+      <div class="badge ${changed?'changed':'kept'}">${changed?'Changed':'Same'}</div>
+      <div class="chev">&#8963;</div>
+    </div>
+    <div class="box-body"><div class="box-body-inner">${body}</div></div>`;
+  const head = el.querySelector('.box-head');
+  const bd = el.querySelector('.box-body');
+  head.addEventListener('click', ()=>{
+    const open = el.classList.toggle('open');
+    bd.style.maxHeight = open ? bd.firstElementChild.scrollHeight + 'px' : '0';
+    // sync the paired box height feel: open its sibling too for easy comparison
+    const sib = el.parentElement.querySelector(`.box.${side==='before'?'after':'before'}`);
+    if(sib){
+      const sopen = sib.classList.contains('open');
+      if(open && !sopen){ sib.classList.add('open'); const sb=sib.querySelector('.box-body'); sb.style.maxHeight=sb.firstElementChild.scrollHeight+'px'; }
+      if(!open && sopen){ sib.classList.remove('open'); sib.querySelector('.box-body').style.maxHeight='0'; }
+    }
+  });
+  return el;
+}
+
+rows.forEach(r=>{
+  const row = document.createElement('div');
+  row.className = 'row' + (r.changed?' diff':'');
+  row.appendChild(box('before', r));
+  row.appendChild(box('after', r));
+  wrap.appendChild(row);
+});
+
+function setAll(open){
+  document.querySelectorAll('.box').forEach(b=>{
+    const bd=b.querySelector('.box-body');
+    if(open){ b.classList.add('open'); bd.style.maxHeight=bd.firstElementChild.scrollHeight+'px'; }
+    else { b.classList.remove('open'); bd.style.maxHeight='0'; }
+  });
+}
+document.getElementById('expandAll').addEventListener('click', ()=>setAll(true));
+document.getElementById('collapseAll').addEventListener('click', ()=>setAll(false));
+
+let diffMode=false;
+document.getElementById('diffOnly').addEventListener('click', (e)=>{
+  diffMode=!diffMode;
+  document.querySelectorAll('.row').forEach(row=>{
+    if(!row.classList.contains('diff')) row.style.display = diffMode?'none':'grid';
+  });
+  e.target.textContent = diffMode?'Show all steps':'Show changes only';
+});
+</script>
+</body>
+</html>

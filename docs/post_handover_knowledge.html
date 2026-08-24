@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — Post-Handover Knowledge Transfer</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --am:#1f3a5f;--ambg:#e7edf4;--amln:#4a6a92;
+  --pm:#534ab7;--pmbg:#eeedfe;--pmln:#7f77dd;
+  --mk:#854f0b;--mkbg:#faeeda;--mkln:#ba7517;
+  --cr:#993556;--crbg:#fbeaf0;--crln:#d4537e;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --neu:#5f5e5a;--neubg:#f1efe8;--neuln:#b4b2a9;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px}
+ .wrap{max-width:960px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:720px}
+ .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+ @media(max-width:720px){.principles{grid-template-columns:1fr}}
+ .prin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+ .prin .h{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:5px}
+ .prin .t{font-size:13.5px}.prin b{color:var(--am)}
+ .channelbar{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+ @media(max-width:640px){.channelbar{grid-template-columns:1fr}}
+ .cbx{border-radius:12px;padding:13px 15px;border:1px solid var(--line)}
+ .cbx.g{background:var(--livebg);border-color:var(--liveln)}
+ .cbx.m{background:var(--crbg);border-color:var(--crln)}
+ .cbx .ct{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;margin-bottom:5px}
+ .cbx.g .ct{color:var(--live)}.cbx.m .ct{color:var(--cr)}
+ .cbx .cd{font-size:12.5px}.cbx .cd b{color:var(--ink)}
+ .roles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ @media(max-width:640px){.roles{grid-template-columns:1fr}}
+ .rolecard{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:13px 15px}
+ .rolecard .rn{font-size:14.5px;font-weight:700;letter-spacing:-.01em;display:inline-block;padding:2px 0}
+ .rolecard .rn.am{color:var(--am)}.rolecard .rn.pf{color:var(--navy)}.rolecard .rn.mk{color:var(--mk)}
+ .rolecard .rn.pm{color:var(--pm)}.rolecard .rn.sc{color:var(--sc)}.rolecard .rn.nt{color:var(--cr)}
+ .rolecard .ro{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:2px 0 7px}
+ .rolecard .rp{font-size:12.5px;color:var(--ink)}.rolecard .rp b{color:var(--ink)}
+ .topics{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ @media(max-width:640px){.topics{grid-template-columns:1fr}}
+ .tcol{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 15px}
+ .tcol .th2{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--navy);margin-bottom:6px}
+ .tcol ul{margin:0;padding-left:17px}.tcol li{font-size:12.5px;margin:4px 0}.tcol li b{color:var(--ink)}
+ .kdoc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+ .ktitle{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);font-weight:700;margin:18px 0 8px}
+ .krow{display:flex;border-bottom:1px solid var(--line);min-height:38px}
+ .krow:last-child{border-bottom:none}
+ .krow.head{background:var(--ambg)}
+ .krow.head .kk,.krow.head .kv{font-family:var(--mono);font-size:10px;letter-spacing:.04em;text-transform:uppercase;font-weight:700;color:var(--am)}
+ .kk{flex:0 0 190px;padding:10px 14px;font-size:12.5px;font-weight:600;border-right:1px solid var(--line);background:#fbfaf7}
+ .kv{flex:1;padding:10px 14px;font-size:12.5px;color:var(--muted);min-height:38px}
+ .kv .kf{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:var(--navy);font-weight:700;margin-right:4px}
+ @media(max-width:640px){.kk{flex-basis:120px}}
+ section{margin-top:30px}
+ .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+ .sh h2{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+ .sh .who{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ .sdesc{font-size:13.5px;color:var(--muted);margin:8px 0 16px}
+ /* setup row */
+ .setup{display:flex;gap:12px;flex-wrap:wrap}
+ .snode{flex:1;min-width:200px;border-radius:12px;padding:13px 15px;border:1px solid var(--amln);background:var(--ambg)}
+ .snode .t{font-size:14px;font-weight:600;color:var(--am)}
+ .snode .m{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;margin-top:5px;color:var(--am);opacity:.85}
+ /* meeting timeline */
+ .weeks{margin-top:8px}
+ .wk{display:flex;gap:16px;align-items:flex-start;padding-bottom:8px}
+ .wkcol{flex:0 0 92px;text-align:right;padding-top:14px}
+ .wkcol .w{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--navy)}
+ .wkcol .s{font-size:11px;color:var(--muted);margin-top:2px}
+ .track{flex:0 0 20px;display:flex;flex-direction:column;align-items:center;align-self:stretch}
+ .dot{width:13px;height:13px;border-radius:50%;background:var(--navy);margin-top:17px;flex:none;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--navy)}
+ .line{width:2px;flex:1;background:var(--line);margin-top:2px}
+ .wk:last-child .line{display:none}
+ .mcard{flex:1;min-width:0;border-radius:12px;padding:14px 16px;border:1px solid var(--line);background:var(--panel);margin-bottom:4px}
+ .mcard .mt{font-size:15px;font-weight:700;letter-spacing:-.01em}
+ .mcard .focus{font-size:13.5px;margin-top:6px}
+ .mcard .focus ul{margin:6px 0 0;padding-left:18px}.mcard .focus li{margin:3px 0}
+ .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+ .tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.03em;text-transform:uppercase;font-weight:700;border-radius:5px;padding:3px 8px}
+ .tag.am{background:var(--ambg);color:var(--am)}.tag.pm{background:var(--pmbg);color:var(--pm)}
+ .tag.mk{background:var(--mkbg);color:var(--mk)}.tag.cr{background:var(--crbg);color:var(--cr)}
+ .check{margin-top:10px;border:1px dashed var(--neuln);background:#faf9f5;border-radius:9px;padding:9px 13px;font-size:12px}
+ .check .cl{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:7px}
+ .check .ok{color:var(--live);font-weight:700}.check .no{color:var(--red);font-weight:700}
+ /* every-meeting rules */
+ .rules{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+ @media(max-width:640px){.rules{grid-template-columns:1fr}}
+ .rule{border:1px solid var(--line);background:var(--panel);border-radius:11px;padding:12px 14px}
+ .rule .rh{font-weight:700;font-size:13.5px;margin-bottom:3px}
+ .rule .rb{font-size:12.5px;color:var(--muted)}
+ .clock{background:var(--redbg);border:1px solid var(--redln);border-radius:11px;padding:12px 15px;font-size:13px;margin-top:16px}
+ .clock b{color:var(--red)}
+ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{body{padding:0}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Asset Management · SOP</p>
+  <h1>Post-handover <span class="accent">knowledge transfer</span></h1>
+  <p class="sub">After acquiring a store, the contract gives us <b>30 days of seller support</b>. We use it as <b>4 structured meetings across 4 weeks</b> with the previous owner to extract everything the team needs before support expires. This SOP covers those meetings — scheduling, focus per week, preparation, and the checks that keep the transfer on track.</p>
+  <div class="principles">
+   <div class="prin"><div class="h">Contractual window</div><div class="t"><b>30 days support</b> is in the purchase contract. The clock starts at handover — schedule all 4 meetings up front so none are lost.</div></div>
+   <div class="prin"><div class="h">Structure</div><div class="t"><b>4 meetings · 4 weeks · ~1h each</b>. Time is tight — every session is prepared and focused so the hour is spent on answers, not warm-up.</div></div>
+   <div class="prin"><div class="h">Channel-led focus</div><div class="t">The testing deep-dive depends on the store's channel: <b>Google store → product-testing strategy</b>; <b>Meta / Facebook store → creative-testing strategy</b>.</div></div>
+  </div>
+  <div class="channelbar">
+   <div class="cbx g"><div class="ct">Google store</div><div class="cd">Growth comes from finding winning <b>products</b>. Meeting deep-dive = the seller's <b>product-testing strategy</b>: how they source, list and validate new SKUs, Merchant Center setup, and what signalled a winner.</div></div>
+   <div class="cbx m"><div class="ct">Meta / Facebook store</div><div class="cd">Growth comes from winning <b>creatives &amp; audiences</b>. Meeting deep-dive = the seller's <b>creative-testing strategy</b>: angles, UGC, audience targeting, the small-campaign test cycle, and how winners get scaled.</div></div>
+  </div>
+ </header>
+
+ <!-- SETUP -->
+ <section>
+  <div class="sh"><h2>Setup — before the meetings</h2><span class="who">Asset Management</span></div>
+  <p class="sdesc">Owned by the Asset Management department, immediately after handover.</p>
+  <div class="setup">
+   <div class="snode"><div class="t">Schedule all 4 meetings across the 30-day window</div><div class="m">Asset Manager · right after handover</div></div>
+   <div class="snode"><div class="t">Confirm attendees & the seller's availability; share the agenda per week in advance</div><div class="m">Asset Manager</div></div>
+   <div class="snode"><div class="t">Open a shared knowledge doc to capture answers, logins, assets & decisions from every call</div><div class="m">Asset Manager · team</div></div>
+  </div>
+  <div class="check"><span class="cl">Check · AM</span>All 4 meetings <span class="ok">booked inside the 30-day support window</span> and on the seller's calendar before Week 1. <span class="no">✗</span> not booked → escalate; support time is being lost.</div>
+ </section>
+
+ <!-- WHO ATTENDS + PREP -->
+ <section>
+  <div class="sh"><h2>Who attends & how they prepare</h2><span class="who">Ecomvest team</span></div>
+  <p class="sdesc">Each function comes with written questions ready. Not everyone needs to speak in every meeting, but each should prepare for the weeks that touch their area. The <b>Google Meet note-taker is mandatory on every call</b>.</p>
+  <div class="roles">
+   <div class="rolecard"><div class="rn am">Asset Manager</div><div class="ro">Owns the process</div><div class="rp">Schedules all 4 meetings, chairs each call, shares the agenda in advance, keeps the shared knowledge doc, and drives the carry-forward list. Prepares: the running question list, the access/handover checklist, and open risks from the previous week.</div></div>
+   <div class="rolecard"><div class="rn pf">Portfolio Manager</div><div class="ro">Owns store health & priorities</div><div class="rp">Prepares: baseline KPI review (revenue, margin, CVR, ad spend, returns), the store's biggest risks/opportunities, and where this store sits vs the rest of the portfolio. Brings the "what must not break" list.</div></div>
+   <div class="rolecard"><div class="rn mk">Email Marketer</div><div class="ro">Owns retention</div><div class="rp">Prepares: audit of existing flows (welcome, abandoned cart, post-purchase, win-back), list size & segments, ESP/app used, historical open/click/revenue per flow. Questions on what offers &amp; sequences drove repeat purchase.</div></div>
+   <div class="rolecard"><div class="rn pm">Product Manager</div><div class="ro">Owns catalogue & (Google) product testing</div><div class="rp">Prepares: SKU-level review (margins, COGS, suppliers), hero vs long-tail, listings to keep/fix/retire. For Google stores: the seller's product-testing method, winners &amp; kill criteria, planned-but-unlaunched products.</div></div>
+   <div class="rolecard"><div class="rn sc">Supply Chain</div><div class="ro">Owns sourcing & fulfilment</div><div class="rp">Prepares: supplier contacts &amp; terms, lead times, current stock &amp; restock risks, fulfilment/3PL setup, and any COGS renegotiation levers. Questions on backup suppliers and MOQ.</div></div>
+   <div class="rolecard"><div class="rn nt">Note-taker (Google Meet)</div><div class="ro">Always on the call</div><div class="rp"><b>Mandatory on every meeting.</b> Google Meet / Gemini notes + recording (with consent) capture everything said. Notes are reviewed for accuracy and written into the shared knowledge doc the same day, so nothing depends on memory.</div></div>
+  </div>
+  <div class="check"><span class="cl">Check · AM</span>Every function has <span class="ok">submitted its questions before the call</span> and the <span class="ok">note-taker is confirmed on the invite</span>. <span class="no">✗</span> missing prep → that area's questions roll forward, seller time isn't wasted.</div>
+ </section>
+
+ <!-- MEETINGS -->
+ <section>
+  <div class="sh"><h2>The 4 meetings</h2><span class="who">AM · Product · Marketing · Creative</span></div>
+  <p class="sdesc">Suggested focus per week — reorder to fit the store, but cover all four themes within the window.</p>
+  <div class="weeks">
+
+   <div class="wk">
+    <div class="wkcol"><div class="w">Week 1</div><div class="s">Performance</div></div>
+    <div class="track"><div class="dot"></div><div class="line"></div></div>
+    <div class="mcard">
+     <div class="mt">Meeting 1 · Performance & overview</div>
+     <div class="focus">Review the store's current performance and get the lay of the land.
+      <ul>
+       <li>Revenue, margin, traffic sources, best/worst products, seasonality</li>
+       <li>Key accounts & tools (ad accounts, email, apps, suppliers)</li>
+       <li>What's working, what's broken, and any fires to watch</li>
+      </ul>
+      <div class="tags"><span class="tag am">Asset Manager</span><span class="tag pm">Product</span><span class="tag mk">Marketing</span></div>
+      <div class="check"><span class="cl">Check</span><span class="ok">Baseline metrics captured</span> in the shared doc; open risks logged. <span class="no">✗</span> gaps → carry into Week 2.</div>
+     </div>
+    </div>
+   </div>
+
+   <div class="wk">
+    <div class="wkcol"><div class="w">Week 2</div><div class="s">Strategy</div></div>
+    <div class="track"><div class="dot"></div><div class="line"></div></div>
+    <div class="mcard">
+     <div class="mt">Meeting 2 · Strategy & testing playbook</div>
+     <div class="focus">Understand the strategy the previous owner ran, then go deep on the testing engine <b>for this store's channel</b>.
+      <ul>
+       <li>Acquisition strategy, winning angles, audiences & scaling approach</li>
+       <li>Pricing & margin logic, supplier terms, fulfilment setup</li>
+       <li>Retention: email/SMS flows, offers, what drove repeat purchase</li>
+      </ul>
+      <div class="rules" style="margin-top:12px">
+       <div class="rule" style="border-color:var(--liveln);background:var(--livebg)"><div class="rh" style="color:var(--live)">If Google store → product-testing strategy</div><div class="rb">How they sourced &amp; shortlisted products, listing/Merchant Center setup, what signalled a winner, kill criteria, and cadence of new-product tests.</div></div>
+       <div class="rule" style="border-color:var(--crln);background:var(--crbg)"><div class="rh" style="color:var(--cr)">If Meta store → creative-testing strategy</div><div class="rb">Winning angles &amp; hooks, UGC sources, audience targeting (age/gender/interests), the small-campaign test cycle, and how validated ads move into a scaling campaign.</div></div>
+      </div>
+      <div class="tags"><span class="tag am">Asset Manager</span><span class="tag mk">Marketing</span><span class="tag pm">Product</span></div>
+      <div class="check"><span class="cl">Check</span>Testing engine <span class="ok">documented well enough to replicate</span> for this channel. <span class="no">✗</span> vague answers → follow-up list for Week 3.</div>
+     </div>
+    </div>
+   </div>
+
+   <div class="wk">
+    <div class="wkcol"><div class="w">Week 3</div><div class="s">Products</div></div>
+    <div class="track"><div class="dot"></div><div class="line"></div></div>
+    <div class="mcard">
+     <div class="mt">Meeting 3 · Product & catalogue review</div>
+     <div class="focus">Review the products listed and the catalogue, if needed.
+      <ul>
+       <li>Hero vs long-tail, margins, COGS & supplier per SKU</li>
+       <li>Listings to keep, fix, or retire; upcoming restocks or issues</li>
+       <li>Roadmap the seller had planned but didn't execute</li>
+      </ul>
+      <div class="tags"><span class="tag pm">Product</span><span class="tag am">Asset Manager</span></div>
+      <div class="check"><span class="cl">Check</span>Catalogue actions <span class="ok">assigned with owners</span> (keep / fix / retire). <span class="no">✗</span> unresolved SKUs → Week 4.</div>
+     </div>
+    </div>
+   </div>
+
+   <div class="wk">
+    <div class="wkcol"><div class="w">Week 4</div><div class="s">Creatives + close</div></div>
+    <div class="track"><div class="dot"></div><div class="line"></div></div>
+    <div class="mcard">
+     <div class="mt">Meeting 4 · Creatives & final handover</div>
+     <div class="focus">Review creatives if needed, and close out the transfer while support is still live.
+      <ul>
+       <li>Winning creatives/angles, raw assets, brand kit, UGC sources</li>
+       <li>Verify handed-over access is complete &amp; working; chase anything still missing</li>
+       <li>Clear the outstanding-questions list from Weeks 1–3</li>
+      </ul>
+      <div class="tags"><span class="tag cr">Creative</span><span class="tag mk">Marketing</span><span class="tag am">Asset Manager</span></div>
+      <div class="check"><span class="cl">Check</span><span class="ok">All access verified working & question list closed</span> before the 30-day window ends. <span class="no">✗</span> anything open → resolve before support lapses.</div>
+     </div>
+    </div>
+   </div>
+
+  </div>
+ </section>
+
+ <!-- EVERY MEETING RULES -->
+ <section>
+  <div class="sh"><h2>Rules for every meeting</h2><span class="who">All attendees</span></div>
+  <div class="rules">
+   <div class="rule"><div class="rh">Come prepared</div><div class="rb">Each function brings written questions in advance. No unprepared sessions — seller time is limited.</div></div>
+   <div class="rule"><div class="rh">Record & document</div><div class="rb">Record the call (with consent) and write answers into the shared knowledge doc the same day.</div></div>
+   <div class="rule"><div class="rh">Carry-forward list</div><div class="rb">Any unanswered question rolls into the next meeting's agenda so nothing is dropped.</div></div>
+   <div class="rule"><div class="rh">Respect the hour</div><div class="rb">Each call is only ~1h. Lead with the highest-priority questions for this store, timebox topics, and park anything non-critical to the carry-forward list rather than overrunning.</div></div>
+   <div class="rule"><div class="rh">Verify access & knowledge</div><div class="rb">Access is retrieved at handover — in these calls, confirm logins/assets actually work, and capture the know-how behind them (why, not just what).</div></div>
+  </div>
+  <div class="clock"><b>Watch the clock:</b> all four meetings and every access transfer must complete <b>within the 30-day contractual support window</b>. Front-load anything critical — once support lapses, the seller is under no obligation to respond.</div>
+ </section>
+
+ <!-- RELATIONSHIP -->
+ <section>
+  <div class="sh"><h2>Seller relationship & escalation</h2><span class="who">All attendees</span></div>
+  <div class="rules">
+   <div class="rule"><div class="rh">Keep the relationship warm</div><div class="rb">Sellers are usually proud of the store and genuinely helpful — many still answer the odd question <b>after the 30 days</b> if the relationship stays friendly. Be appreciative, never adversarial, and thank them for what they built.</div></div>
+   <div class="rule"><div class="rh">Redirect acquisition questions</div><div class="rb">If the seller raises anything about the <b>acquisition itself</b> (earn-out, remaining payments, contract terms, invoices), don't handle it on these calls — <b>redirect them to the Acquisition Team</b>.</div></div>
+  </div>
+ </section>
+
+ <!-- TOPICS CHECKLIST -->
+ <section>
+  <div class="sh"><h2>Topics to cover — don't leave these on the table</h2><span class="who">Asset Manager · all</span></div>
+  <p class="sdesc">A running checklist across the 4 meetings, but <b>go deep where it matters for this specific store</b> — prioritise the current issues and challenges the team is actually experiencing, not a generic sweep. Some prompts below come from past handovers where the obvious got covered but operational detail slipped through.</p>
+  <div class="topics">
+   <div class="tcol"><div class="th2">Growth & channel</div><ul>
+    <li>Which <b>geographies</b> over/under-perform and why (e.g. one market quietly outperforming another)</li>
+    <li>Exact <b>test → validate → scale</b> workflow (small campaigns first, then scaling winners)</li>
+    <li>Ad formats that work (single image vs video vs UGC) and the ones that flopped</li>
+    <li>Audience segments: current core vs untapped (age/gender/interests) and expansion ideas</li>
+   </ul></div>
+   <div class="tcol"><div class="th2">Product & margin</div><ul>
+    <li>Hero SKUs, real <b>COGS & supplier</b> per product, MOQs and lead times</li>
+    <li>Seasonality &amp; stock risks; anything about to go out of stock</li>
+    <li>Planned products/angles the seller never launched</li>
+   </ul></div>
+   <div class="tcol"><div class="th2">Accounts & assets — verify (already retrieved at handover)</div><ul>
+    <li>Confirm the <b>handed-over access actually works</b>: ad accounts, pixel/CAPI, domains, email/ESP, apps &amp; subscriptions all log in and are under our billing</li>
+    <li>Spot-check that <b>raw creative files &amp; brand kit</b> received are complete and usable (not just links that will expire)</li>
+    <li>Confirm ownership of reviews/UGC and flag any influencer/affiliate deals still tied to the seller</li>
+   </ul></div>
+   <div class="tcol"><div class="th2">Ops & the "quiet" stuff</div><ul>
+    <li>Customer-service norms, common tickets, returns/refund patterns</li>
+    <li>Anything fragile that "only the seller knows" — surface it deliberately</li>
+   </ul></div>
+  </div>
+  <div class="check"><span class="cl">Check · AM</span>By end of Week 4, every topic above is either <span class="ok">captured in the knowledge doc</span> or on a short list the seller has agreed to help with. <span class="no">✗</span> open items → chase while goodwill is highest.</div>
+ </section>
+
+ <!-- KNOWLEDGE DOC TEMPLATE -->
+ <section>
+  <div class="sh"><h2>Knowledge doc — to fill during the 4 meetings</h2><span class="who">Asset Management · all</span></div>
+  <p class="sdesc">The shared record for this store's handover. Fill it as you go — one source of truth the whole team works from. Blank fields are prompts, not limits.</p>
+
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Store name</div><div class="kv"></div></div>
+   <div class="krow"><div class="kk">Channel</div><div class="kv">☐ Google &nbsp; ☐ Meta / Facebook &nbsp; ☐ Other: __________</div></div>
+   <div class="krow"><div class="kk">Seller name & contact</div><div class="kv"></div></div>
+   <div class="krow"><div class="kk">Handover date</div><div class="kv"></div></div>
+   <div class="krow"><div class="kk">30-day support ends</div><div class="kv"></div></div>
+   <div class="krow"><div class="kk">Asset Manager (lead)</div><div class="kv"></div></div>
+  </div>
+
+  <div class="ktitle">Meetings</div>
+  <div class="kdoc">
+   <div class="krow head"><div class="kk">Meeting</div><div class="kv">Date · attendees · <b>meeting notes link</b> · key takeaways</div></div>
+   <div class="krow"><div class="kk">M1 · Performance</div><div class="kv"><span class="kf">Date:</span> ______  <span class="kf">Attendees:</span> ______<br><span class="kf">Notes link:</span> ____________________________<br><span class="kf">Takeaways:</span></div></div>
+   <div class="krow"><div class="kk">M2 · Strategy & testing</div><div class="kv"><span class="kf">Date:</span> ______  <span class="kf">Attendees:</span> ______<br><span class="kf">Notes link:</span> ____________________________<br><span class="kf">Takeaways:</span></div></div>
+   <div class="krow"><div class="kk">M3 · Product & catalogue</div><div class="kv"><span class="kf">Date:</span> ______  <span class="kf">Attendees:</span> ______<br><span class="kf">Notes link:</span> ____________________________<br><span class="kf">Takeaways:</span></div></div>
+   <div class="krow"><div class="kk">M4 · Creatives & close</div><div class="kv"><span class="kf">Date:</span> ______  <span class="kf">Attendees:</span> ______<br><span class="kf">Notes link:</span> ____________________________<br><span class="kf">Takeaways:</span></div></div>
+  </div>
+
+  <div class="ktitle">Knowledge captured</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Performance baseline</div><div class="kv">Revenue · margin · CVR · traffic sources · best/worst products · seasonality:</div></div>
+   <div class="krow"><div class="kk">Growth & channel strategy</div><div class="kv">Geo performance · test→validate→scale workflow · ad formats · audiences:</div></div>
+   <div class="krow"><div class="kk">Testing engine</div><div class="kv">Google: product-testing method / Meta: creative-testing method · winners · kill criteria:</div></div>
+   <div class="krow"><div class="kk">Product & margin</div><div class="kv">Hero SKUs · COGS &amp; supplier per product · MOQs · lead times · seasonality · unlaunched plans:</div></div>
+   <div class="krow"><div class="kk">Retention / email</div><div class="kv">Flows · segments · ESP · what drove repeat purchase:</div></div>
+   <div class="krow"><div class="kk">Ops & "quiet" stuff</div><div class="kv">CS norms · common tickets · returns/refund patterns · anything only the seller knows:</div></div>
+   <div class="krow"><div class="kk">Access verified</div><div class="kv">Ad accounts · pixel/CAPI · domains · ESP · apps · creative files/brand kit — confirmed working:</div></div>
+  </div>
+
+  <div class="ktitle">Carry-forward & actions</div>
+  <div class="kdoc">
+   <div class="krow head"><div class="kk">Open item</div><div class="kv">Owner · due · status</div></div>
+   <div class="krow"><div class="kk">​</div><div class="kv"></div></div>
+   <div class="krow"><div class="kk">​</div><div class="kv"></div></div>
+   <div class="krow"><div class="kk">​</div><div class="kv"></div></div>
+  </div>
+ </section>
+
+ <footer>Ecomvest asset-management · post-handover knowledge transfer · 30-day support used as 4 meetings in 4 weeks · scheduled by the Asset Manager.</footer>
+</div></body></html>

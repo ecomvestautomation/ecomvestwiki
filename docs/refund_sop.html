@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — Product Refund Rate Monitoring &amp; Alerts (Ecomvest HQ)</title>
+<style>
+:root{
+  --ink:#2c2c2a; --muted:#5f5e5a; --hint:#888780;
+  --line:#d8d6cc; --bg:#faf9f5; --card:#ffffff; --panel:#f6f4ee;
+  --blue:#378add; --blue-bg:#e6f1fb; --blue-tx:#0c447c;
+  --purple:#7f77dd; --purple-bg:#eeedfe; --purple-tx:#3c3489;
+  --amber:#ba7517; --amber-bg:#faeeda; --amber-tx:#633806;
+  --green:#639922; --green-bg:#eaf3de; --green-tx:#27500a;
+  --red:#e24b4a; --red-bg:#fcebeb; --red-tx:#791f1f;
+  --teal:#1d9e75; --teal-bg:#e1f5ee; --teal-tx:#085041;
+  --font:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);margin:0;padding:40px 20px;line-height:1.65}
+.wrap{max-width:790px;margin:0 auto}
+h1{font-size:26px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 6px;font-size:15px}
+.hint{color:var(--hint);font-size:13px;margin:0 0 22px}
+
+.scope{background:var(--amber-bg);border:1px solid #eacf8f;border-radius:8px;padding:14px 16px;font-size:14px;margin:0 0 26px}
+.scope b{color:var(--amber-tx)}
+
+.prin{display:grid;gap:10px;margin:0 0 8px}
+.prin .p{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:6px;padding:11px 14px;font-size:14px}
+.prin .h{display:block;font-weight:600;color:var(--teal-tx);font-size:13px;letter-spacing:.02em;margin-bottom:2px}
+
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 0 18px;margin:26px 0 0;overflow:hidden}
+.sh{padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
+.sh h2{font-size:17px;font-weight:600;margin:0}
+.sh p{margin:3px 0 0;font-size:13.5px;color:var(--muted)}
+.body{padding:16px 20px 0}
+
+.step{position:relative;padding:0 0 0 34px;margin:0 0 14px}
+.step .n{position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--blue-bg);color:var(--blue-tx);font-size:12.5px;font-weight:600;display:flex;align-items:center;justify-content:center;border:1px solid #b6d6f2}
+.step .t{font-weight:600;font-size:14.5px;margin-bottom:2px}
+.step .d{font-size:14px;color:var(--muted)}
+.step .d code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:12.5px;color:var(--ink)}
+
+.owner{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:1px 7px;border-radius:20px;margin-left:6px;vertical-align:1px}
+.o-sys{background:var(--purple-bg);color:var(--purple-tx)}
+.o-pm{background:var(--blue-bg);color:var(--blue-tx)}
+.o-own{background:var(--red-bg);color:var(--red-tx)}
+.o-dev{background:var(--teal-bg);color:var(--teal-tx)}
+
+.decision{border:1px dashed #cfae6a;background:#fdf8ee;border-radius:8px;padding:13px 15px;margin:14px 0}
+.decision .q{font-weight:600;font-size:14px;color:var(--amber-tx);margin-bottom:10px}
+.branch{border-left:3px solid var(--line);background:var(--card);border-radius:0 6px 6px 0;padding:9px 13px;margin:8px 0;font-size:14px}
+.branch .cond{font-weight:600;font-size:13px;margin-bottom:3px}
+.branch .act{color:var(--muted);font-size:13.5px}
+.branch .act ul{margin:5px 0 0;padding-left:18px}
+.branch .act li{margin:2px 0}
+.b-none{border-left-color:var(--green)} .b-none .cond{color:var(--green-tx)}
+.b-watch{border-left-color:var(--amber)} .b-watch .cond{color:var(--amber-tx)}
+.b-kill{border-left-color:var(--red)} .b-kill .cond{color:var(--red-tx)}
+.b-neutral{border-left-color:var(--blue)} .b-neutral .cond{color:var(--blue-tx)}
+
+.check{border:1px dashed #9dbf7d;background:#f4f9ee;border-radius:8px;padding:11px 14px;margin:14px 0 4px;font-size:13.5px;color:var(--muted)}
+.check .cl{display:block;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--green-tx);margin-bottom:4px}
+.ok{color:var(--green-tx);font-weight:600}
+.no{color:var(--red-tx);font-weight:600}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:600;font-size:12.5px}
+td.c{text-align:center;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:4px}
+.t-inv{background:var(--amber-bg);color:var(--amber-tx)}
+.t-kill{background:var(--red-bg);color:var(--red-tx)}
+.t-none{background:var(--green-bg);color:var(--green-tx)}
+
+.slack{background:#f4f2fd;border:1px solid #d6d2f6;border-radius:6px;padding:9px 12px;font-size:13px;color:var(--purple-tx);margin:10px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
+
+.warn{background:var(--red-bg);border:1px solid #f0c3c3;border-radius:8px;padding:12px 15px;font-size:13.5px;margin:14px 0 0}
+.warn b{color:var(--red-tx)}
+
+.assume{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin:26px 0 0;font-size:13.5px}
+.assume h2{font-size:15px;margin:0 0 8px}
+.assume ol{margin:0;padding-left:20px}
+.assume li{margin:5px 0;color:var(--muted)}
+
+footer{margin:30px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--hint)}
+@media print{body{padding:0;background:#fff}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>SOP — Product Refund Rate Monitoring &amp; Alerts</h1>
+<p class="sub">Automated detection of refund problems at product level, with Slack alerts and an owner-gated kill decision.</p>
+<p class="hint">Ecomvest product-ops · runs inside Ecomvest HQ · alerts to <b>#refund-alerts</b> · logic unchanged from the Shopify Flow version</p>
+
+<div class="scope">
+  <b>What changed:</b> the logic, thresholds and alerts are identical to the previous version — only the engine moved. The two Shopify Flow workflows and the two product metafields are gone. Counting, rate calculation and alerting now run <b>inside Ecomvest HQ</b>, on Shopify webhooks, with counters stored in the HQ database. One system, all stores, one place to audit.
+</div>
+
+<div class="prin">
+  <div class="p"><span class="h">PRINCIPLE 1 — UNITS, NOT ORDERS</span>A customer buying 3 units counts as 3. Refunding 3 units counts as 3. Both sides of the ratio use quantity, so the maths stays consistent.</div>
+  <div class="p"><span class="h">PRINCIPLE 2 — A RATE IS ONLY AS GOOD AS ITS DENOMINATOR</span>If order counting stops, refund rates inflate silently and the system starts recommending kills on healthy products. The order counter is the thing to monitor, not the alerts.</div>
+  <div class="p"><span class="h">PRINCIPLE 3 — NO KILL BELOW 15 UNITS SOLD</span>Under 15 units there isn't enough data for a kill decision. The worst outcome is <span class="tag t-inv">To Investigate</span>.</div>
+  <div class="p"><span class="h">PRINCIPLE 4 — THE SYSTEM FLAGS, A HUMAN KILLS</span>HQ never delists anything. A "Kill product" alert is an escalation, not an action. Final decision sits with the store owner.</div>
+</div>
+
+<!-- ============ A ============ -->
+<section>
+ <div class="sh">
+   <h2>A · How it runs in Ecomvest HQ</h2>
+   <p>Two counters per product per store, fed by webhooks, evaluated on every refund.</p>
+ </div>
+ <div class="body">
+
+  <div class="step">
+    <div class="n">1</div>
+    <div class="t">Order created → increment the order counter <span class="owner o-sys">HQ · automatic</span></div>
+    <div class="d">On the <code>orders/create</code> webhook, HQ reads every line item and adds the quantity sold to that product's <code>orders_count</code>. Replaces the "Track product order counts" Flow.</div>
+  </div>
+
+  <div class="step">
+    <div class="n">2</div>
+    <div class="t">Refund created → increment the refund counter <span class="owner o-sys">HQ · automatic</span></div>
+    <div class="d">On the <code>refunds/create</code> webhook, HQ adds the refunded quantity to that product's <code>refunds_count</code>. Replaces "Monitor product refund rate and alert Slack".</div>
+  </div>
+
+  <div class="step">
+    <div class="n">3</div>
+    <div class="t">Calculate the lifetime refund rate <span class="owner o-sys">HQ · automatic</span></div>
+    <div class="d"><code>refund rate = refunds_count ÷ orders_count</code> — lifetime, per product, per store. Evaluated only on refund events, not on every order.</div>
+  </div>
+
+  <div class="step">
+    <div class="n">4</div>
+    <div class="t">Route through the threshold tree → Slack <span class="owner o-sys">HQ · automatic</span></div>
+    <div class="d">Section B decides whether an alert fires and which one. Every alert carries store, product, refund rate, refund count and order count.</div>
+  </div>
+
+  <div class="slack">#refund-alerts &nbsp;|&nbsp; [Store Name] — [Product Name] — To Investigate &nbsp;·&nbsp; rate 2.4% · 6 refunds / 250 units · <span style="opacity:.7">[open in HQ]</span></div>
+
+  <div class="check"><span class="cl">Check · Dev</span>
+    Webhooks must be <span class="ok">idempotent</span> — a retried or duplicated webhook cannot double-count. Deduplicate on the Shopify event ID.
+    Refunds must map back to the <span class="ok">same product ID</span> used on the order side (variant → parent product), or the two counters describe different things.
+    <span class="no">✗</span> If a webhook fails, it goes to a retry queue and surfaces in the health check (Section E) — a silently dropped event is the one failure mode that corrupts every future alert for that product.
+  </div>
+ </div>
+</section>
+
+<!-- ============ B ============ -->
+<section>
+ <div class="sh">
+   <h2>B · Alert decision tree</h2>
+   <p>Fires on every refund. Volume decides which scale applies.</p>
+ </div>
+ <div class="body">
+
+  <div class="decision">
+    <div class="q">How many units has this product sold (lifetime)?</div>
+
+    <div class="branch b-neutral">
+      <div class="cond">Fewer than 15 units → early-warning scale</div>
+      <div class="act">Absolute refund counts, not percentages — a percentage on 4 sales is noise. Only <span class="tag t-inv">To Investigate</span> is possible here.</div>
+    </div>
+
+    <div class="branch b-neutral">
+      <div class="cond">15 units or more → rate-based scale</div>
+      <div class="act">Lifetime refund rate drives the outcome, including the kill escalation.</div>
+    </div>
+  </div>
+
+  <p style="font-size:13.5px;color:var(--muted);margin:16px 0 0"><b>Under 15 units — early warning</b></p>
+  <table>
+    <tr><th>Units sold</th><th>Refunds needed to trigger</th><th>Alert</th></tr>
+    <tr><td class="c">1–2</td><td class="c">1 refund</td><td><span class="tag t-inv">To Investigate</span></td></tr>
+    <tr><td class="c">3–5</td><td class="c">2 refunds</td><td><span class="tag t-inv">To Investigate</span></td></tr>
+    <tr><td class="c">6–10</td><td class="c">3 refunds</td><td><span class="tag t-inv">To Investigate</span></td></tr>
+    <tr><td class="c">11–14</td><td class="c">4 refunds</td><td><span class="tag t-inv">To Investigate</span></td></tr>
+  </table>
+
+  <p style="font-size:13.5px;color:var(--muted);margin:16px 0 0"><b>15+ units — rate-based</b></p>
+  <table>
+    <tr><th>Lifetime refund rate</th><th>Alert</th><th>Meaning</th></tr>
+    <tr><td class="c">Below 1%</td><td><span class="tag t-none">No alert</span></td><td>Normal. Nothing is written to Slack.</td></tr>
+    <tr><td class="c">1% – 3%</td><td><span class="tag t-inv">To Investigate</span></td><td>Diagnose before touching the product. Go to Section C.</td></tr>
+    <tr><td class="c">Above 3%</td><td><span class="tag t-kill">Kill product</span></td><td>Escalation to the store owner. Never an automatic delist.</td></tr>
+  </table>
+
+  <div class="check"><span class="cl">Check · HQ</span>
+    Every alert payload must contain <span class="ok">store name, product name, refund rate, refund count and order count</span> — an alert without the denominator can't be acted on.
+    HQ should <span class="ok">not re-alert on every subsequent refund</span> for the same product at the same severity; one alert per product per severity, re-firing only on escalation or after the cooldown window. Without this, a bad product floods the channel and the team stops reading it.
+    <span class="no">✗</span> No alert should ever fire on a product flagged as <b>unseeded</b> (Section D, step 4) without that caveat attached.
+  </div>
+ </div>
+</section>
+
+<!-- ============ C ============ -->
+<section>
+ <div class="sh">
+   <h2>C · Response decision tree — what the team does</h2>
+   <p>The action always depends on store type. Same alert, different response.</p>
+ </div>
+ <div class="body">
+
+  <p style="font-size:14px;margin:0 0 4px"><b>C1 · <span class="tag t-inv">To Investigate</span> fired</b> <span class="owner o-pm">Portfolio Manager</span></p>
+  <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px">First, the standard diagnostic — same for every store: check the product page for recent reviews and complaints, read the refund reasons in Shopify (Orders → Refunds), and decide whether it's <b>isolated</b> (one bad batch, sizing, shipping damage) or <b>systemic</b>. Then branch on store type.</p>
+
+  <div class="decision">
+    <div class="q">What type of store is it?</div>
+
+    <div class="branch b-watch">
+      <div class="cond">Google Store / SP store</div>
+      <div class="act">Work through the four usual causes before assuming a product problem:
+        <ul><li>No quote from the supplier?</li><li>Out of stock?</li><li>Genuine quality issue?</li><li>No fulfilment / fulfilment never happened?</li></ul>
+      </div>
+    </div>
+
+    <div class="branch b-watch">
+      <div class="cond">Branded store</div>
+      <div class="act">Go to the supplier: any recent issues on their side, quality drift, delayed fulfilment. Flag the buyer/supplier if quality is suspected.</div>
+    </div>
+
+    <div class="branch b-watch">
+      <div class="cond">Single-product store</div>
+      <div class="act"><b>Do not kill the product.</b> Investigate with the supplier and look for an alternative — the product <i>is</i> the store.</div>
+    </div>
+  </div>
+
+  <p style="font-size:13.5px;color:var(--muted);margin:12px 0 0">Then monitor for <b>7–14 days</b> for further alerts before concluding.</p>
+
+  <div class="check"><span class="cl">Check · Portfolio Manager</span>
+    Cause identified as <span class="ok">isolated or systemic</span>, and refund reasons actually read — not inferred from the rate.
+    <span class="no">✗</span> Don't close an alert on a fulfilment or stock problem as if it were a product-quality problem: the fix is operational, and killing the product hides the real issue.
+  </div>
+
+  <p style="font-size:14px;margin:22px 0 4px"><b>C2 · <span class="tag t-kill">Kill product</span> fired</b> <span class="owner o-own">Store Owner decides</span></p>
+  <p style="font-size:13.5px;color:var(--muted);margin:0 0 6px">Escalate immediately to the store owner. In parallel, contain the bleeding: pause Google Shopping ads for the product if running, and consider hiding it from the storefront pending investigation.</p>
+
+  <div class="decision">
+    <div class="q">Before killing — what type of store is it?</div>
+
+    <div class="branch b-kill">
+      <div class="cond">Google / SP store</div>
+      <div class="act">Kill the product.</div>
+    </div>
+
+    <div class="branch b-watch">
+      <div class="cond">Branded store</div>
+      <div class="act">Check with the supplier first — recent issues, quality, delayed fulfilment. Kill only if the cause is the product itself.</div>
+    </div>
+
+    <div class="branch b-none">
+      <div class="cond">Single-product store</div>
+      <div class="act"><b>Do not kill.</b> Investigate with the supplier and source an alternative. Killing the product kills the store.</div>
+    </div>
+  </div>
+
+  <div class="check"><span class="cl">Check · Store Owner</span>
+    The delist decision is made by the <span class="ok">store owner</span>, never by HQ and never by the alert.
+    Supplier/manufacturer reviewed where applicable.
+    <span class="no">✗</span> A single-product store can never be resolved by a kill — if that's the only option on the table, escalate the store, not the SKU.
+  </div>
+ </div>
+</section>
+
+<!-- ============ D ============ -->
+<section>
+ <div class="sh">
+   <h2>D · One-time setup (per store, before activation)</h2>
+   <p>Replaces the old metafield + Flow + Slack-connector setup.</p>
+ </div>
+ <div class="body">
+
+  <div class="step">
+    <div class="n">1</div>
+    <div class="t">Counters exist in HQ <span class="owner o-dev">Dev</span></div>
+    <div class="d"><code>orders_count</code> and <code>refunds_count</code>, integers, keyed on <b>store + product</b>. No Shopify metafields — HQ owns the data, which is what makes seeding and auditing possible.</div>
+  </div>
+
+  <div class="step">
+    <div class="n">2</div>
+    <div class="t">Webhooks subscribed and verified <span class="owner o-dev">Dev</span></div>
+    <div class="d"><code>orders/create</code> and <code>refunds/create</code> registered for the store, with a retry queue and a delivery log. Both must be live — one without the other produces wrong rates, not missing rates.</div>
+  </div>
+
+  <div class="step">
+    <div class="n">3</div>
+    <div class="t">Slack connected <span class="owner o-dev">Dev</span></div>
+    <div class="d">HQ Slack app authorised and <b>#refund-alerts</b> exists in the workspace.</div>
+  </div>
+
+  <div class="step">
+    <div class="n">4</div>
+    <div class="t">Seed historical counts <span class="owner o-dev">Dev</span></div>
+    <div class="d">Counters start at zero. HQ backfills lifetime units sold and units refunded per product from Shopify order/refund history via the Admin API. Products that could not be seeded are flagged <b>unseeded</b> so their alerts carry the caveat.</div>
+  </div>
+
+  <div class="step">
+    <div class="n">5</div>
+    <div class="t">Enable monitoring for the store <span class="owner o-pm">Portfolio Manager</span></div>
+    <div class="d">Single toggle in HQ. There is no longer an activation order to get wrong — both counters go live together.</div>
+  </div>
+
+  <div class="check"><span class="cl">Check · Dev</span>
+    Before enabling: place a <span class="ok">test order and a test refund</span> and confirm both counters moved by the right quantity, and that a threshold breach produces exactly one Slack message.
+    Spot-check <span class="ok">5 seeded products</span> against Shopify Analytics — if seeding is wrong, every alert for those products is wrong.
+    <span class="no">✗</span> Do not enable a store where the refund webhook is live but the order webhook isn't. That configuration generates false kill alerts.
+  </div>
+ </div>
+</section>
+
+<!-- ============ E ============ -->
+<section>
+ <div class="sh">
+   <h2>E · Check &amp; balance — keeping the system honest</h2>
+   <p>The alerts are only trustworthy if the counters are. These are the standing controls.</p>
+ </div>
+ <div class="body">
+
+  <div class="check" style="margin-top:4px"><span class="cl">Weekly · Dev</span>
+    <b>Counter reconciliation.</b> Sample products per store: HQ <code>orders_count</code> vs Shopify units sold, <code>refunds_count</code> vs units refunded. Drift means events are being lost — fix the pipeline before trusting any alert.
+  </div>
+
+  <div class="check"><span class="cl">Continuous · HQ</span>
+    <b>Silence detection.</b> If an active store logs zero counted orders for an unusually long window, that is a webhook failure, not a quiet week. HQ should alert on the <i>absence</i> of events, because a dead order counter produces no error — it just inflates every rate.
+  </div>
+
+  <div class="check"><span class="cl">Monthly · Portfolio Manager</span>
+    <b>Alert hygiene.</b> Review closed alerts: how many were fulfilment/stock issues rather than product issues, how many products re-alerted after being closed. Repeated re-alerts on the same product mean the first investigation didn't find the real cause.
+  </div>
+
+  <div class="warn">
+    <b>Known limitations — carried over:</b>
+    <ul style="margin:6px 0 0;padding-left:20px">
+      <li>Counts <b>units, not orders</b> — deliberate, keeps the ratio consistent on both sides.</li>
+      <li>Rates are <b>lifetime</b>, not windowed. A product with a long clean history dilutes a recent spike; the early-warning scale exists partly to catch what the lifetime rate hides.</li>
+      <li><b>No kill alert under 15 units sold</b>, by design.</li>
+      <li>Accuracy depends entirely on <b>both webhooks running</b>. This is why Section E exists.</li>
+    </ul>
+  </div>
+ </div>
+</section>
+
+<div class="assume">
+  <h2>To confirm before this ships</h2>
+  <ol>
+    <li><b>Alert de-duplication window</b> — I've specified one alert per product per severity with a cooldown; the length isn't set. Pick one (e.g. 7 days) or say "alert every time".</li>
+    <li><b>Who gets tagged</b> — alerts land in #refund-alerts, but "escalate immediately to the store owner" needs a mechanism. Slack mention of the assigned Portfolio Manager on <i>To Investigate</i>, and the owner on <i>Kill product</i>?</li>
+    <li><b>Store type must be a field in HQ</b> — the whole of Section C branches on Google/SP vs branded vs single-product. If HQ doesn't tag stores this way, the alert can't tell the team which branch to take.</li>
+    <li><b>Silence-detection threshold</b> — how many hours of zero counted orders on an active store before HQ raises a pipeline alert.</li>
+  </ol>
+</div>
+
+<footer>Ecomvest product-ops · refund rate monitoring SOP · runs in Ecomvest HQ on Shopify webhooks · units-based · &lt;15 units = investigate only · 1–3% investigate · &gt;3% escalate to owner · alerts to #refund-alerts</footer>
+
+</div>
+</body>
+</html>

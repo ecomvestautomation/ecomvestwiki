@@ -1,0 +1,43 @@
+{
+  "name": "ecomvestwiki",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Ecomvest internal SOP wiki",
+  "//scripts": [
+    "Binaries are invoked as `node ./node_modules/<pkg>/bin/...` rather than by",
+    "their bare name. On Windows npm runs scripts through cmd.exe and prepends",
+    "<cwd>/node_modules/.bin to PATH; when the project path contains an '&' —",
+    "as 'Business & Projects' does — cmd.exe splits the path there and every",
+    ".bin shim fails to resolve. Calling node directly never touches a shim.",
+    "Renaming the parent folder to drop the '&' also fixes it, and is worth",
+    "doing for every other tool, but this keeps the repo portable either way."
+  ],
+  "scripts": {
+    "dev": "node ./node_modules/vite/bin/vite.js",
+    "build": "npm run typecheck && node ./node_modules/vite/bin/vite.js build",
+    "preview": "node ./node_modules/vite/bin/vite.js preview",
+    "typecheck": "node ./node_modules/typescript/bin/tsc -b --noEmit",
+    "fonts": "node scripts/sync-fonts.mjs",
+    "preflight": "node scripts/preflight.mjs",
+    "sync:csp": "node scripts/sync-tool-csp.mjs",
+    "deploy": "npm run preflight && npm run sync:csp && npm run build && firebase deploy --only hosting",
+    "deploy:rules": "npm run preflight && firebase deploy --only firestore:rules"
+  },
+  "dependencies": {
+    "firebase": "^11.1.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.1",
+    "remark-gfm": "^4.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.1.1",
+    "@fontsource/geist-mono": "^5.1.1",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.6.3",
+    "vite": "^6.0.5"
+  }
+}

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Listing Process — Interactive Flow</title>
+<style>
+:root{
+  --ink:#2c2c2a; --muted:#5f5e5a; --hint:#888780;
+  --line:#d8d6cc; --bg:#faf9f5; --card:#ffffff; --panel:#f6f4ee;
+  --blue:#378add; --blue-bg:#e6f1fb; --blue-tx:#0c447c;
+  --purple:#7f77dd; --purple-bg:#eeedfe; --purple-tx:#3c3489;
+  --amber:#ba7517; --amber-bg:#faeeda; --amber-tx:#633806;
+  --green:#639922; --green-bg:#eaf3de; --green-tx:#27500a;
+  --red:#e24b4a; --red-bg:#fcebeb; --red-tx:#791f1f;
+  --teal:#1d9e75; --teal-bg:#e1f5ee; --teal-tx:#085041;
+  --font:"Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);margin:0;padding:40px 20px;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto}
+h1{font-size:26px;font-weight:600;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 8px;font-size:15px}
+.hint{color:var(--hint);font-size:13px;margin:0 0 28px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 28px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block}
+
+.flow{display:flex;flex-direction:column;align-items:center}
+.node{width:100%;max-width:520px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card);overflow:hidden;transition:border-color .15s, box-shadow .15s}
+.node.open{box-shadow:0 4px 18px rgba(0,0,0,0.07)}
+.node-head{display:flex;align-items:center;gap:14px;padding:16px 18px;cursor:pointer;user-select:none}
+.num{flex:none;width:30px;height:30px;border-radius:50%;font-size:14px;font-weight:600;
+  display:flex;align-items:center;justify-content:center}
+.node-meta{flex:1}
+.node-title{font-size:16px;font-weight:600;line-height:1.3}
+.node-owner{font-size:12px;color:var(--muted);margin-top:2px}
+.chev{flex:none;color:var(--hint);font-size:20px;transition:transform .22s;line-height:1}
+.node.open .chev{transform:rotate(180deg)}
+.node-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.node-body-inner{padding:2px 18px 18px 62px;font-size:14px;color:var(--muted);line-height:1.7}
+.node-body-inner b{color:var(--ink);font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:20px;margin-right:4px}
+.tag-brand{background:var(--purple-bg);color:var(--purple-tx)}
+.tag-auto{background:var(--teal-bg);color:var(--teal-tx)}
+.tag-warn{background:var(--amber-bg);color:var(--amber-tx)}
+
+.arrow{width:2px;height:26px;background:var(--line);position:relative;margin:2px 0}
+.arrow::after{content:"";position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
+  border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid var(--line)}
+
+.branch{display:flex;gap:16px;width:100%;max-width:520px;margin-top:2px}
+.branch .col{flex:1;display:flex;flex-direction:column;align-items:center}
+.blabel{font-size:12px;font-weight:600;padding:2px 12px;border-radius:20px;margin-bottom:6px}
+.blabel.no{background:var(--red-bg);color:var(--red-tx)}
+.blabel.yes{background:var(--green-bg);color:var(--green-tx)}
+.split{width:60%;max-width:520px;height:1px;background:var(--line);position:relative;margin-top:2px}
+.leg-l,.leg-r{position:absolute;top:0;width:1px;height:14px;background:var(--line)}
+.leg-l{left:25%}.leg-r{left:75%}
+
+.outcome{width:100%;border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.6;border:1px solid}
+.outcome.no{background:var(--red-bg);border-color:#f0c9c9;color:var(--red-tx)}
+.outcome.yes{background:var(--green-bg);border-color:#cfe3ae;color:var(--green-tx)}
+.outcome b{font-weight:600}
+
+.live{margin-top:2px;width:100%;max-width:520px}
+.controls{display:flex;gap:10px;margin:0 0 24px}
+.btn{font-size:13px;font-weight:500;padding:7px 14px;border-radius:8px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);cursor:pointer}
+.btn:hover{background:var(--panel)}
+.foot{color:var(--hint);font-size:12px;margin-top:40px;padding-top:16px;border-top:1px solid var(--line)}
+
+/* per-color node accents */
+.c-blue .num{background:var(--blue-bg);color:var(--blue-tx)} .c-blue.open{border-color:var(--blue)}
+.c-purple .num{background:var(--purple-bg);color:var(--purple-tx)} .c-purple.open{border-color:var(--purple)}
+.c-amber .num{background:var(--amber-bg);color:var(--amber-tx)} .c-amber.open{border-color:var(--amber)}
+.c-green .num{background:var(--green-bg);color:var(--green-tx)} .c-green.open{border-color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Product listing process</h1>
+<p class="sub">How a product goes from research to live on the store — the full operations flow.</p>
+<p class="hint">Click any stage to expand its detail. Owners are shown under each title.</p>
+
+<div class="legend">
+  <span><i class="dot" style="background:var(--blue)"></i> Product Management (upload)</span>
+  <span><i class="dot" style="background:var(--purple)"></i> Service Points handoff</span>
+  <span><i class="dot" style="background:var(--amber)"></i> Decision point</span>
+  <span><i class="dot" style="background:var(--green)"></i> Live</span>
+</div>
+
+<div class="controls">
+  <button class="btn" id="expandAll">Expand all</button>
+  <button class="btn" id="collapseAll">Collapse all</button>
+</div>
+
+<div class="flow" id="flow"></div>
+
+<p class="foot">Editable source — update owners, tools, volumes, or steps directly in this HTML as the process changes. Open in any browser; no software needed.</p>
+</div>
+
+<script>
+const stages = [
+  {n:1, color:"c-blue", title:"Research", owner:"Product Management",
+   body:`We set the weekly volume by store target (product-testing portfolio): <b>home/living 20/week</b>, <b>fashion 60/week</b>, <b>general 60/week</b>. Branded stores run leaner at <b>1–2 every 10 days</b>.<br><br>Sources for trending products: competitor lists, the Ecomvest HQ scraping tool, and BrandSearch. Recently added — AliExpress and Amazon for current best-selling items.<br><br><b>Upload is one batch per week</b> — kept as a single batch (not split into two) to stay efficient for Chen and her team. Product testing has run since the beginning; it was paused last Q4 due to misrepresentation issues and restarted a few months ago.<br><br><b>Special customer requests</b> (e.g. asking about an OOS product) are handled by Customer Service, who redirect to a similar product — this doesn't drive direct uploads.`},
+  {n:2, color:"c-blue", title:"Uploading", owner:"Product Management",
+   body:`Products are pushed to the stores; copy and description are revised in Ecomvest HQ. The HQ tool has a prompt set to cover Google Merchant Center (GMC) requirements — description, keywords, and SEO fields. Images auto-push from competitors for the listing portfolio. CopyHero is used for products sourced from AliExpress and Amazon.<br><br><span class="tag tag-brand">Branded stores</span> Copy and description improved with Claude directly, images improved by the Creative Designer, and the landing page by the Website / CRO Lead.<br><br><span class="tag tag-warn">Open item</span> There are currently <b>no automated checks on imported images</b> for copyright, resolution, format, or file size. Low-quality or oversized images can hurt load speed and experience. Automation of these checks is being explored — Sid to advise on how the tool imports images to the stores.`},
+  {n:3, color:"c-blue", title:"Set to Out Of Stock (within 6 hrs)", owner:"Product Management · Shopify Flow",
+   body:`<span class="tag tag-auto">Automated</span> Runs via a Shopify Flow. New products are set to <b>Out Of Stock</b> within max 6 hours of upload.<br><br><b>Why OOS (not "unlisted")?</b> An out-of-stock product can't be checked out, so customers can't order something we can't yet deliver — while the product still syncs and pushes to the Service Points platform so they can quote it. This is the correct mechanism.<br><br><b>Why wait up to 6 hours?</b> The product must stay live briefly so it's pushed to Service Points; without that push, no quotation can be requested.<br><br><span class="tag tag-warn">Lesson learned</span> Leaving products live/active during this window (rather than OOS) caused orders we couldn't fulfil and chargebacks — this happened with <b>Vivo and Opulent</b>. The fix is OOS status, which keeps the product visible to the supplier but not purchasable by customers. Real-time OOS on upload was tested with Sarah and Chen.`},
+  {n:4, color:"c-purple", title:"Request quotation", owner:"Product Management · Service Points",
+   body:`<span class="tag tag-auto">Automated on SP</span> <b>All NEW products go directly to bidding automatically</b> — no manual request needed. (This whole listing process is for new products.)<br><br><span class="tag tag-brand">Old products / not on SP / branded</span> Products already on the store before automation, and non-SP or branded stores, need quotes requested <b>manually</b>, one by one — SP has no bulk "request for quote" or import feature yet. Sarah has asked our SP account manager for a solution; follow-up ongoing. (Example: the ~160 Vivo items requested manually were old products, not new ones.)<br><br>Turnaround is usually <b>2–3 days</b>. Some products quote very early; 2–3 days is typical.<br><br><span class="tag tag-warn">Known gaps in SP</span> No email reminder if a quote is delayed by weekends/holidays, and <b>no notification when a quote is approved</b>. Instead, filter in SP by <b>Product status = Approved</b> to see what's been quoted.`}
+];
+
+const flow = document.getElementById('flow');
+
+function makeNode(s){
+  const el = document.createElement('div');
+  el.className = 'node ' + s.color;
+  el.innerHTML = `
+    <div class="node-head">
+      <div class="num">${s.n}</div>
+      <div class="node-meta">
+        <div class="node-title">${s.title}</div>
+        <div class="node-owner">${s.owner}</div>
+      </div>
+      <div class="chev">&#8963;</div>
+    </div>
+    <div class="node-body"><div class="node-body-inner">${s.body}</div></div>`;
+  const head = el.querySelector('.node-head');
+  const body = el.querySelector('.node-body');
+  head.addEventListener('click', ()=>{
+    const open = el.classList.toggle('open');
+    body.style.maxHeight = open ? body.firstElementChild.scrollHeight + 'px' : '0';
+  });
+  return el;
+}
+function arrow(){ const a=document.createElement('div'); a.className='arrow'; return a; }
+
+stages.forEach((s,i)=>{ flow.appendChild(makeNode(s)); flow.appendChild(arrow()); });
+
+/* Stage 5 — decision node */
+const dec = makeNode({n:5, color:"c-amber", title:"Quote received?", owner:"Product Management",
+  body:`This is the decision point. If a quote comes back, we price and go live. If not, the product simply stays Out Of Stock — it never reaches a customer, so it can't cause an unfulfilled order or a refund. See both branches below.`});
+flow.appendChild(dec);
+
+/* split lines */
+const split = document.createElement('div');
+split.className='split';
+split.innerHTML='<span class="leg-l"></span><span class="leg-r"></span>';
+flow.appendChild(split);
+
+/* branch columns */
+const branch = document.createElement('div');
+branch.className='branch';
+branch.innerHTML = `
+  <div class="col">
+    <div class="blabel no">NO — no quote</div>
+    <div class="outcome no"><b>Product stays Out Of Stock.</b> Customers can't place an order, so no chargebacks and nothing to refund. We can ask Romy (our SP account manager) to quote again and retry.</div>
+  </div>
+  <div class="col">
+    <div class="blabel yes">YES — quote received</div>
+    <div class="outcome yes"><b>Set the price.</b> Export the quote from Service Points and compare against the current selling price (pushed from competitors). Price up or down to hit the <b>target gross profit margin set per store</b> — found in the Performance Overview Sheet, "Operation Input" tab (per-store target, not a flat number). Update the store price to meet target.</div>
+  </div>`;
+flow.appendChild(branch);
+
+/* arrow from YES down to live */
+const arr = arrow();
+arr.style.marginTop='2px';
+flow.appendChild(arr);
+
+/* Stage 6 — live */
+const live = makeNode({n:6, color:"c-green", title:"Price goes live", owner:"Product Management",
+  body:`The updated, target-meeting price is published and the product becomes available for customers to purchase.`});
+flow.appendChild(live);
+
+/* expand / collapse all */
+document.getElementById('expandAll').addEventListener('click', ()=>{
+  document.querySelectorAll('.node').forEach(n=>{
+    n.classList.add('open');
+    const b=n.querySelector('.node-body'); b.style.maxHeight=b.firstElementChild.scrollHeight+'px';
+  });
+});
+document.getElementById('collapseAll').addEventListener('click', ()=>{
+  document.querySelectorAll('.node').forEach(n=>{
+    n.classList.remove('open');
+    n.querySelector('.node-body').style.maxHeight='0';
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — New Product Price Assessment</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --pm:#534ab7;--pmbg:#eeedfe;--pmln:#7f77dd;
+  --sc:#0f6e56;--scbg:#e1f5ee;--scln:#1d9e75;
+  --price:#854f0b;--pricebg:#faeeda;--priceln:#ba7517;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --neu:#5f5e5a;--neubg:#f1efe8;--neuln:#b4b2a9;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px}
+ .wrap{max-width:900px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:680px}
+ .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+ @media(max-width:720px){.principles{grid-template-columns:1fr}}
+ .prin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+ .prin .h{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:5px}
+ .prin .t{font-size:13.5px}.prin b{color:var(--price)}
+ section{margin-top:30px}
+ .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+ .sh h2{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+ .sh .who{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ .sdesc{font-size:13.5px;color:var(--muted);margin:8px 0 16px}
+ .row{display:flex;align-items:stretch;gap:14px;flex-wrap:wrap}
+ .down{flex-direction:column}
+ .node{flex:1;min-width:180px;border-radius:12px;padding:13px 15px;border:1px solid var(--line);background:var(--panel)}
+ .node .title{font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+ .node .meta{font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;margin-top:5px;opacity:.85}
+ .node.pm{background:var(--pmbg);border-color:var(--pmln)}.node.pm .title,.node.pm .meta{color:var(--pm)}
+ .node.sc{background:var(--scbg);border-color:var(--scln)}.node.sc .title,.node.sc .meta{color:var(--sc)}
+ .node.price{background:var(--pricebg);border-color:var(--priceln)}.node.price .title,.node.price .meta{color:var(--price)}
+ .arrow{display:flex;align-items:center;justify-content:center;color:var(--neuln);padding:2px 0}
+ .down .arrow svg{width:14px;height:22px}
+ .decision{background:var(--neubg);border:1px solid var(--neuln);border-radius:12px;padding:12px 15px;text-align:center;font-weight:600;font-size:14px}
+ .decision .dl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+ .branches{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+ @media(max-width:720px){.branches{grid-template-columns:1fr}}
+ .branch{border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden;display:flex;flex-direction:column}
+ .branch .cond{padding:9px 13px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#fff}
+ .branch.b-below .cond{background:var(--live)}
+ .branch.b-in .cond{background:var(--sc)}
+ .branch.b-above .cond{background:var(--price)}
+ .branch .act{padding:11px 13px;font-size:13px}.branch .act b{color:var(--ink)}
+ .check{margin-top:12px;border:1px dashed var(--neuln);background:#faf9f5;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--ink)}
+ .check .cl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:8px}
+ .check .ok{color:var(--live);font-weight:700}.check .no{color:var(--red);font-weight:700}
+ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{body{padding:0}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Product Ops · SOP 1 of 3</p>
+  <h1>New product — <span class="accent">price assessment</span></h1>
+  <p class="sub">How to price a brand-new product from listing through go-live. Competitor-aware and margin-bound: every price must sit inside the margin range and within 5% of the competitor.</p>
+  <div class="principles">
+   <div class="prin"><div class="h">Margin target</div><div class="t">Gross-profit <b>range set per store</b> (e.g. 65–70%) — a band, not a single number. The final price must land inside that store's range.</div></div>
+   <div class="prin"><div class="h">Competitiveness</div><div class="t">Stay <b>within 5% of the competitor price</b> while respecting the margin range.</div></div>
+   <div class="prin"><div class="h">Re-quote lever</div><div class="t">A lower COGS lets you <b>drop the selling price</b> and stay in range — use it to be more competitive.</div></div>
+  </div>
+ </header>
+
+ <section>
+  <div class="sh"><h2>The flow</h2><span class="who">PM · Supply Chain</span></div>
+  <p class="sdesc">A new product is listed at the competitor's selling price and set Out of Stock, so it can't sell before it's properly priced.</p>
+  <div class="row down">
+   <div class="node pm"><div class="title">List at competitor selling price, set Out of Stock</div><div class="meta">Product Management</div></div>
+   <div class="arrow"><svg viewBox="0 0 14 22"><line x1="7" y1="0" x2="7" y2="16" stroke="currentColor" stroke-width="1.5"/><path d="M2 11 L7 18 L12 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="node sc"><div class="title">Get the supplier quote (COGS)</div><div class="meta">Supply Chain</div></div>
+   <div class="arrow"><svg viewBox="0 0 14 22"><line x1="7" y1="0" x2="7" y2="16" stroke="currentColor" stroke-width="1.5"/><path d="M2 11 L7 18 L12 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <div class="node price"><div class="title">Reassess the selling price from COGS to land inside the store's margin range</div><div class="meta">Product Management</div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh"><h2>Decision — our price vs competitor</h2><span class="who">Product Management</span></div>
+  <p class="sdesc">Compare our margin-based price to the competitor's, keeping the gap to a maximum of 5%.</p>
+  <div class="decision"><div class="dl">Decision · max 5% gap to competitor</div>Where does our price sit vs the competitor?</div>
+  <div class="branches">
+   <div class="branch b-above"><div class="cond">We're above competitor</div><div class="act"><b>Reduce</b> the selling price toward the competitor — as long as it stays inside the store's margin range.</div></div>
+   <div class="branch b-in"><div class="cond">At / near competitor</div><div class="act"><b>Keep</b> the price. Within 5% and inside the margin range — good to go live.</div></div>
+   <div class="branch b-below"><div class="cond">We're below competitor</div><div class="act"><b>Hold or raise</b> toward the margin target — don't leave margin on the table when we're already cheaper.</div></div>
+  </div>
+  <div class="check"><span class="cl">Check · PM</span>Final price is <span class="ok">inside the store’s range</span> AND <span class="ok">within 5% of competitor</span> → push live &amp; advertise. Otherwise <span class="no">✗ re-quote or re-price</span> before going live.</div>
+ </section>
+
+ <footer>Ecomvest product-ops · SOP 1 — new product price assessment · margin range set per store (e.g. 65–70%) · within 5% of competitor. See SOP 2 (backlog cleaning) and SOP 3 (added to cart but not sold).</footer>
+</div></body></html>

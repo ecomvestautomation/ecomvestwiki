@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Store Fact-Sheet — Template</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --am:#1f3a5f;--ambg:#e7edf4;--amln:#4a6a92;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --amber:#854f0b;--amberbg:#faeeda;--amberln:#ba7517;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ html{background:var(--paper)}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px;min-height:100%}
+ .wrap{max-width:900px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:700px}
+ .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+ .chip{font-size:12px;font-weight:700;border-radius:16px;padding:5px 12px;font-family:var(--mono);letter-spacing:.03em;text-transform:uppercase}
+ .chip.blank{background:var(--panel);color:var(--muted);border:1px dashed var(--line)}
+ .mandate{background:var(--ambg);border:1px solid var(--amln);border-radius:12px;padding:13px 16px;margin-top:18px;font-size:13.5px}
+ .mandate b{color:var(--am)}
+ section{margin-top:26px}
+ .sh{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:8px}
+ .kdoc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+ .krow{display:flex;border-bottom:1px solid var(--line)}
+ .krow:last-child{border-bottom:none}
+ .kk{flex:0 0 210px;padding:11px 14px;font-size:12.5px;font-weight:600;border-right:1px solid var(--line);background:#fbfaf7}
+ .kv{flex:1;padding:11px 14px;font-size:13px;color:var(--ink);word-break:break-word;min-height:42px}
+ .kv .hint{color:var(--muted);font-style:italic}
+ .kv .blank{color:var(--muted)}
+ @media(max-width:640px){.kk{flex-basis:130px}}
+ footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{html,body{background:var(--paper) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:14mm 12mm}section{break-inside:avoid;page-break-inside:avoid}.kdoc{break-inside:avoid}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Asset Management · Store Fact-Sheet</p>
+  <h1>[ Store name ]</h1>
+  <p class="sub">Reference sheet for the operating team. Fill one per store and share with everyone assigned.</p>
+  <div class="tags">
+   <span class="chip blank">Channel: Google / Meta</span>
+   <span class="chip blank">Market</span>
+   <span class="chip blank">Niche</span>
+  </div>
+  <div class="mandate"><b>Testing mandate:</b> set per channel — <b>Google store → keep product testing running</b>; <b>Meta store → keep creative testing running</b> — from day one.</div>
+ </header>
+
+ <section>
+  <div class="sh">Store & market</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Store name</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">Domain & hosting</div><div class="kv"><span class="hint">domain + host (e.g. Namecheap / Shopify)</span></div></div>
+   <div class="krow"><div class="kk">Channel</div><div class="kv"><span class="blank">☐ Google (product testing) &nbsp; ☐ Meta (creative testing)</span></div></div>
+   <div class="krow"><div class="kk">Market</div><div class="kv"><span class="hint">countries the store sells into</span></div></div>
+   <div class="krow"><div class="kk">Niche</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">Brand report (Acquisition)</div><div class="kv"><span class="hint">link — from the Acquisition team</span></div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh">Economics</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">AOV</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">Gross profit margin</div><div class="kv"><span class="hint">store target range</span></div></div>
+   <div class="krow"><div class="kk">Net profit (year / TTM)</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">Net sales (year / TTM)</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">P&L link</div><div class="kv"><span class="hint">link to the store's P&L sheet</span></div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh">Marketing & tracking</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Marketing channel</div><div class="kv"><span class="hint">e.g. Google Ads / GMC, or Meta</span></div></div>
+   <div class="krow"><div class="kk">GMC sync app</div><div class="kv"><span class="hint">if Google store (e.g. MultiFeed)</span></div></div>
+   <div class="krow"><div class="kk">Conversion tracking</div><div class="kv"><span class="hint">tool + status (transferred / reconnected?)</span></div></div>
+   <div class="krow"><div class="kk">Email marketing</div><div class="kv"><span class="hint">ESP / app in use</span></div></div>
+   <div class="krow"><div class="kk">Social media</div><div class="kv"><span class="hint">pages/handles, or none</span></div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh">Payments & risk</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Payment methods</div><div class="kv"><span class="hint">gateways live + methods offered at checkout</span></div></div>
+   <div class="krow"><div class="kk">Dispute prevention</div><div class="kv"><span class="hint">e.g. Disputifier — active?</span></div></div>
+   <div class="krow"><div class="kk">Trustpilot</div><div class="kv"><span class="hint">link + score</span></div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh">Operations</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Customer service</div><div class="kv"><span class="hint">CS agent / team assigned + tool</span></div></div>
+   <div class="krow"><div class="kk">Supplier(s)</div><div class="kv"><span class="hint">name + contact + status of takeover</span></div></div>
+   <div class="krow"><div class="kk">First order (ours)</div><div class="kv"><span class="hint">order number handover cut-over</span></div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh">Product-testing / creative-testing strategy (seller's playbook — keep running)</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Cadence</div><div class="kv"><span class="hint">e.g. 50 products/week every Monday · or creative test cycle</span></div></div>
+   <div class="krow"><div class="kk">Pruning</div><div class="kv"><span class="hint">e.g. remove non-sellers after N days</span></div></div>
+   <div class="krow"><div class="kk">Sourcing / angle signal</div><div class="kv"><span class="hint">how winners are found (keywords, competitors, UGC angles…)</span></div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh">Access & meetings</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Access location</div><div class="kv"><span class="hint">1Password vault name / link</span></div></div>
+   <div class="krow"><div class="kk">Asset transfer sheet</div><div class="kv"><span class="hint">link — from handover</span></div></div>
+   <div class="krow"><div class="kk">Seller support calls</div><div class="kv"><span class="hint">schedule (4 calls / 4 weeks) + time zone</span></div></div>
+   <div class="krow"><div class="kk">Call link</div><div class="kv"><span class="hint">Google Meet link</span></div></div>
+  </div>
+ </section>
+
+ <section>
+  <div class="sh">Open items to close</div>
+  <div class="kdoc">
+   <div class="krow"><div class="kk">Payments</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">Customer service</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">Supplier</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">Economics</div><div class="kv"><span class="blank">—</span></div></div>
+   <div class="krow"><div class="kk">Reputation / other</div><div class="kv"><span class="blank">—</span></div></div>
+  </div>
+ </section>
+
+ <footer>Ecomvest asset-management · store fact-sheet template · fill one per store · share with all assigned owners.</footer>
+</div></body></html>

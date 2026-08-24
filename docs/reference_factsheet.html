@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — Store Fact-Sheet</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --am:#1f3a5f;--ambg:#e7edf4;--amln:#4a6a92;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --amber:#854f0b;--amberbg:#faeeda;--amberln:#ba7517;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --neu:#5f5e5a;--neubg:#f1efe8;--neuln:#b4b2a9;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ html{background:var(--paper)}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px;min-height:100%}
+ .wrap{max-width:900px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:26px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:700px}
+ .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+ @media(max-width:720px){.principles{grid-template-columns:1fr}}
+ .prin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+ .prin .h{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:5px}
+ .prin .t{font-size:13.5px}.prin b{color:var(--am)}
+ section{margin-top:30px}
+ .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+ .sh h2{font-size:18px;margin:0;font-weight:700;letter-spacing:-.01em}
+ .sh .who{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ .sdesc{font-size:13.5px;color:var(--muted);margin:8px 0 16px}
+ .steps{display:flex;flex-direction:column;gap:10px}
+ .snode{border-radius:12px;padding:13px 16px;border:1px solid var(--line);background:var(--panel)}
+ .snode .t{font-size:14.5px;font-weight:600}
+ .snode .d{font-size:13px;color:var(--muted);margin-top:4px}
+ .snode .n{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--navy);background:var(--ambg);border-radius:5px;padding:2px 8px;margin-right:8px}
+ .dl{background:var(--ambg);border:1px solid var(--amln);border-radius:12px;padding:14px 16px;margin-top:8px}
+ .dl a{color:var(--am);font-weight:700}
+ .dl .lh{font-weight:700;margin-bottom:4px}
+ .promptbox{border:1px solid var(--amln);border-radius:12px;overflow:hidden;background:var(--panel)}
+ .promptbox .pl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#fff;background:var(--navy);padding:8px 14px}
+ .promptbox pre{margin:0;padding:14px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--ink);white-space:pre-wrap;background:#fbfaf7}
+ .fields{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+ .frow{display:flex;border-bottom:1px solid var(--line)}
+ .frow:last-child{border-bottom:none}
+ .fk{flex:0 0 200px;padding:9px 14px;font-size:12.5px;font-weight:600;border-right:1px solid var(--line);background:#fbfaf7}
+ .fv{flex:1;padding:9px 14px;font-size:12.5px;color:var(--muted)}
+ .check{margin-top:12px;border:1px dashed var(--neuln);background:#faf9f5;border-radius:10px;padding:10px 14px;font-size:12.5px}
+ .check .cl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:8px}
+ .check .ok{color:var(--live);font-weight:700}.check .no{color:var(--red);font-weight:700}
+ footer{margin-top:32px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{html,body{background:var(--paper) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:14mm 12mm}section{break-inside:avoid}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Asset Management · SOP</p>
+  <h1>Store <span class="accent">fact-sheet</span></h1>
+  <p class="sub">Every store in the portfolio has one fact-sheet — a single reference the whole team works from. This SOP explains what it's for, when to create one, who fills each part, and how to keep it current.</p>
+  <div class="principles">
+   <div class="prin"><div class="h">One per store</div><div class="t">Every store gets <b>exactly one fact-sheet</b>, created at onboarding and kept as the single source of truth.</div></div>
+   <div class="prin"><div class="h">Shared with all owners</div><div class="t">Everyone assigned to the store gets it — no one should have to ask "where's the vault / P&L / supplier?"</div></div>
+   <div class="prin"><div class="h">Living document</div><div class="t">Update it as things change (payments go live, transfers complete). Stale fields are worse than blank ones.</div></div>
+  </div>
+ </header>
+
+ <section>
+  <div class="sh"><h2>Template</h2><span class="who">Asset Management</span></div>
+  <p class="sdesc">The fact-sheet is an HTML file. Keep the master untouched and produce a filled copy per store using Claude (below).</p>
+  <div class="dl">
+   <div class="lh">📄 Store Fact-Sheet — master template (HTML)</div>
+   <b>factsheet_template.html</b> is the single source structure. Open it to see the empty layout, or hand it to Claude with the store's details to get a filled version back (as a styled HTML you can export to PDF).
+  </div>
+ </section>
+
+ <section>
+  <div class="sh"><h2>Fill it via Claude</h2><span class="who">Asset Management</span></div>
+  <p class="sdesc">Don't hand-edit the HTML. Paste the template plus the store's raw details into Claude and let it produce the filled fact-sheet, styled and ready to share. Use the prompt below verbatim.</p>
+  <div class="promptbox">
+   <div class="pl">Copy-paste prompt for Claude</div>
+   <pre>You are filling an Ecomvest store fact-sheet.
+
+Below is (1) the blank HTML fact-sheet template and (2) the raw
+details for one store from its handover / acquisition.
+
+Fill the template with the store's details and return the
+COMPLETE filled HTML file, keeping the exact same structure,
+styling and section order. Rules:
+- Only use the details I provide. Do NOT invent or guess any value.
+- For anything not provided, leave a clear blank ("—") and add it
+  to the "Open items to close" section so it's tracked.
+- Set the testing mandate by channel: Google store = product
+  testing, Meta store = creative testing.
+- Use status tags where relevant: green "Active/Done", amber
+  "In progress/Pending", red "TO DO".
+- Flag anything that needs attention (e.g. a low Trustpilot score)
+  in "Open items".
+- Keep the unified background so it exports cleanly to PDF.
+
+=== HTML TEMPLATE ===
+[paste the full contents of factsheet_template.html here]
+
+=== STORE DETAILS ===
+[paste everything you have about the store: name, domain & host,
+market, niche, channel, AOV, margin, net profit, net sales, P&L
+link, marketing channel, GMC app, tracking, email app, social,
+payment methods, dispute tool, Trustpilot, customer service,
+supplier, first order, testing playbook, 1Password vault, asset
+transfer sheet, call schedule & link, brand report link, and any
+open items still in progress]</pre>
+  </div>
+  <div class="check"><span class="cl">Check · AM</span>Claude's output <span class="ok">keeps every field from the template</span>, invents nothing, and lists all unknowns under "Open items". <span class="no">✗</span> if it filled a value you didn't provide → remove it.</div>
+ </section>
+
+ <section>
+  <div class="sh"><h2>When & how to use it</h2><span class="who">Asset Management</span></div>
+  <div class="steps">
+   <div class="snode"><div class="t"><span class="n">1</span>Create at onboarding</div><div class="d">As soon as a store is acquired, gather what's known from the acquisition (store, market, niche, economics from the Acquisition P&L, brand report link) and fill the fact-sheet via Claude using the prompt above.</div></div>
+   <div class="snode"><div class="t"><span class="n">2</span>Fill from the handover</div><div class="d">Add everything gathered at handover — access location (1Password vault), asset transfer sheet, supplier, tracking, payments, the seller's testing playbook, and the support-call schedule.</div></div>
+   <div class="snode"><div class="t"><span class="n">3</span>Set the testing mandate</div><div class="d">Mark the channel: <b>Google → product testing</b>, <b>Meta → creative testing</b>. This tells the team which engine to keep running from day one.</div></div>
+   <div class="snode"><div class="t"><span class="n">4</span>Share with all assigned owners</div><div class="d">Send it to everyone on the store (marketing, product, supply chain, email, CS) and pin it where the team looks first.</div></div>
+   <div class="snode"><div class="t"><span class="n">5</span>Keep it current</div><div class="d">Update the status of open items as they close (BLIK live, CS set up, supplier taken over) and fill any economics that were pending. Clear the "Open items" list as you go.</div></div>
+  </div>
+  <div class="check"><span class="cl">Check · AM</span>Fact-sheet exists for the store, <span class="ok">shared with all owners</span>, channel/testing mandate set, and access confirmed reachable in the named vault. <span class="no">✗</span> missing field or stale status → fix before it misleads the team.</div>
+ </section>
+
+ <section>
+  <div class="sh"><h2>What goes in each field</h2><span class="who">reference</span></div>
+  <p class="sdesc">The template groups fields into eight blocks. Fill what you know; leave a clear blank (not a guess) for what you don't, and track it under "Open items".</p>
+  <div class="fields">
+   <div class="frow"><div class="fk">Store & market</div><div class="fv">Store name · domain & hosting · channel · market(s) · niche · brand report link (Acquisition).</div></div>
+   <div class="frow"><div class="fk">Economics</div><div class="fv">AOV · gross profit margin (store target range) · net profit · net sales · P&L link.</div></div>
+   <div class="frow"><div class="fk">Marketing & tracking</div><div class="fv">Marketing channel · GMC sync app · conversion tracking + status · email/ESP · social.</div></div>
+   <div class="frow"><div class="fk">Payments & risk</div><div class="fv">Payment methods (gateways + checkout methods) · dispute prevention · Trustpilot link & score.</div></div>
+   <div class="frow"><div class="fk">Operations</div><div class="fv">Customer service team & tool · supplier(s) & takeover status · our first order number.</div></div>
+   <div class="frow"><div class="fk">Testing strategy</div><div class="fv">The seller's playbook to keep running: cadence · pruning rule · how winners are sourced.</div></div>
+   <div class="frow"><div class="fk">Access & meetings</div><div class="fv">1Password vault · asset transfer sheet · seller support-call schedule · call link.</div></div>
+   <div class="frow"><div class="fk">Open items to close</div><div class="fv">Anything still in progress at handover — payments, CS, supplier, economics, reputation.</div></div>
+  </div>
+ </section>
+
+ <footer>Ecomvest asset-management · store fact-sheet SOP · one per store · template in the wiki · keep it living.</footer>
+</div></body></html>

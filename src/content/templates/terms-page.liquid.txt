@@ -1,0 +1,327 @@
+{% layout 'theme' %}
+
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .tos-page { font-family: inherit; color: #1a1a1a;  letter-spacing: -0.3px; line-height: 1.6; background: white;}
+  .tos-hero { background: #111111; padding: 64px 48px 56px; text-align: center; position: relative; overflow: hidden; }
+  .tos-hero::before { content: ''; position: absolute; top: -80px; right: -80px; width: 320px; height: 320px; border-radius: 50%; border: 1px solid rgba(229,224,216,0.07); }
+  .tos-hero::after  { content: ''; position: absolute; bottom: -60px; left: -60px; width: 240px; height: 240px; border-radius: 50%; border: 1px solid rgba(229,224,216,0.04); }
+  .tos-hero h1 { font-size: clamp(32px,5vw,52px); font-weight: 200; color: #E5E0D8; letter-spacing: -1px; margin: 0 0 10px; line-height: 1.1; position: relative; }
+  .tos-hero h1 em { font-style: italic; color: #E5E0D8; }
+  .tos-hero-meta { font-size: 13px; color: rgba(229,224,216,0.4); margin: 0 0 36px; letter-spacing: 0.02em; position: relative; }
+  .tos-pills { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; position: relative; }
+  .tos-pill { background: rgba(229,224,216,0.09); border: 1px solid rgba(229,224,216,0.20); color: #E5E0D8; font-size: 12px; padding: 6px 14px; border-radius: 6px; font-weight: 500; }
+  .tos-entity-strip { background: #f0f0f0; border-bottom: 1px solid #e0e0e0; padding: 16px 48px; font-size: 12.5px; color: #555555; line-height: 1.7; }
+  .tos-entity-strip strong { color: #111111; font-weight: 600; }
+  .tos-layout { display: grid; grid-template-columns: 220px 1fr; gap: 0; max-width: 1200px; margin: 0 auto; align-items: start; }
+  .tos-nav { position: sticky; top: 24px; padding: 40px 24px 40px 40px; border-right: 1px solid #e0e0e0; }
+  .tos-nav-label { font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #999999; margin: 0 0 16px; }
+  .tos-nav a { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: #666666; text-decoration: none; padding: 7px 0 7px 12px; margin-left: -12px; border-left: 2px solid transparent; transition: color .15s, border-color .15s; line-height: 1.4; }
+  .tos-nav a:hover, .tos-nav a.active { color: #111111; border-color: #111111; }
+  .tos-nav-num { font-size: 10px; font-weight: 700; color: #111111; min-width: 18px; flex-shrink: 0; }
+  .tos-content { padding: 48px 48px 80px 52px; }
+  .tos-section { margin-bottom: 64px; scroll-margin-top: 32px; }
+  .tos-section + .tos-section { padding-top: 56px; border-top: 1px solid #e0e0e0; }
+  .tos-section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .tos-section-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #111111; background: #f0f0f0; padding: 4px 10px; border-radius: 4px; flex-shrink: 0; }
+  .tos-section h2 { font-size: 20px; font-weight: 600; color: #111111; margin: 0; letter-spacing: -0.5px; }
+  .tos-lead { font-size: 15px; color: #333333; line-height: 1.75; margin: 0 0 24px; }
+  .tos-body { font-size: 14px; color: #4a4a4a; line-height: 1.85; margin: 0 0 16px; }
+  .tos-body:last-child { margin-bottom: 0; }
+  .tos-def-table { border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+  .tos-def-head { display: grid; grid-template-columns: 160px 1fr; background: #111111; padding: 10px 16px; gap: 16px; }
+  .tos-def-head span { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(229,224,216,0.5); }
+  .tos-def-row { display: grid; grid-template-columns: 160px 1fr; padding: 12px 16px; border-bottom: 1px solid #e0e0e0; background: #ffffff; gap: 16px; align-items: start; }
+  .tos-def-row:nth-child(even) { background: #f6f6f6; }
+  .tos-def-row:last-child { border-bottom: none; }
+  .tos-def-term { font-size: 13px; font-weight: 600; color: #111111; line-height: 1.5; }
+  .tos-def-meaning { font-size: 13px; color: #4a4a4a; line-height: 1.65; }
+  .tos-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .tos-card { border-radius: 10px; padding: 20px; }
+  .tos-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin: 0 0 14px; }
+  .tos-card.grey   { background: #f0f0f0; } .tos-card.grey   .tos-card-label { color: #111111; }
+  .tos-card.light  { background: #f0f0f0; } .tos-card.light  .tos-card-label { color: #111111; }
+  .tos-card.green  { background: #dcfce7; } .tos-card.green  .tos-card-label { color: #15803d; }
+  .tos-card.red    { background: #fee2e2; } .tos-card.red    .tos-card-label { color: #b91c1c; }
+  .tos-card.blue   { background: #dbeafe; } .tos-card.blue   .tos-card-label { color: #1d4ed8; }
+  .tos-card.yellow { background: #fef9c3; } .tos-card.yellow .tos-card-label { color: #854d0e; }
+  .tos-item { font-size: 13.5px; color: #1a1a1a; margin: 0 0 10px; line-height: 1.6; padding-left: 20px; position: relative; }
+  .tos-item:last-child { margin-bottom: 0; }
+  .tos-item .tos-icon { position: absolute; left: 0; font-weight: 700; top: 0; }
+  .tos-item .tos-icon.green  { color: #22c55e; }
+  .tos-item .tos-icon.red    { color: #ef4444; }
+  .tos-item .tos-icon.bullet { color: #111111; }
+  .tos-info { border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; }
+  .tos-info:last-child { margin-bottom: 0; }
+  .tos-info-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin: 0 0 6px; }
+  .tos-info p { font-size: 13.5px; line-height: 1.65; margin: 0; color: #1a1a1a; }
+  .tos-info.grey   { background: #f0f0f0; }
+  .tos-info.yellow { background: #fef9c3; }
+  .tos-info.blue   { background: #dbeafe; }
+  .tos-dark { background: #111111; border-radius: 10px; padding: 28px; margin-bottom: 16px; }
+  .tos-dark-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 10px; }
+  .tos-dark h3 { font-size: 17px; font-weight: 500; color: #E5E0D8; margin: 0 0 12px; line-height: 1.4; letter-spacing: -0.3px; }
+  .tos-dark p { font-size: 13.5px; color: rgba(229,224,216,0.6); line-height: 1.7; margin: 0 0 16px; }
+  .tos-dark p:last-child { margin-bottom: 0; }
+  .tos-dark-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .tos-dark-box { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 14px 16px; }
+  .tos-dark-box-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 6px; }
+  .tos-dark-box p { font-size: 13px; color: rgba(229,224,216,0.55); margin: 0; line-height: 1.6; }
+  .tos-alert { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.28); border-radius: 8px; padding: 14px 16px; }
+  .tos-alert p { font-size: 13px; color: #fca5a5; margin: 0; line-height: 1.65; }
+  .tos-alert strong { color: #fecaca; }
+  .tos-entity-card { background: #111111; border-radius: 10px; padding: 24px 28px; margin-bottom: 16px; }
+  .tos-entity-card-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: #E5E0D8; margin: 0 0 10px; }
+  .tos-entity-card-name { font-size: 16px; font-weight: 600; color: #E5E0D8; margin: 0 0 10px; }
+  .tos-entity-card-row { font-size: 13px; color: rgba(229,224,216,0.5); line-height: 1.9; margin: 0; }
+  .tos-contact { border-top: 1px solid #e0e0e0; padding-top: 40px; text-align: center; }
+  .tos-contact h3 { font-size: 22px; font-weight: 300; color: #111111; margin: 0 0 8px; letter-spacing: -0.5px; }
+  .tos-contact p { font-size: 14px; color: #666666; margin: 0 0 20px; line-height: 1.65; }
+  .tos-contact-btn { display: inline-block; background: #111111; color: #E5E0D8; font-size: 14px; font-weight: 600; padding: 13px 32px; border-radius: 8px; text-decoration: none; letter-spacing: -0.3px; transition: background .15s; }
+  .tos-contact-btn:hover { background: #333333; }
+  .tos-fine-print { font-size: 11.5px; color: #999999; margin: 20px 0 0; line-height: 1.6; }
+  .tos-footer { background: #111111; border-top: 1px solid #000000; padding: 28px 48px; text-align: center; }
+  .tos-footer p { margin: 0 0 4px; }
+  .tos-footer p:last-child { margin: 0; }
+  @media (max-width: 900px) {
+    .tos-layout { grid-template-columns: 1fr; }
+    .tos-nav { display: none; }
+    .tos-content { padding: 32px 24px 64px; }
+    .tos-hero { padding: 48px 24px 40px; }
+    .tos-entity-strip { padding: 16px 24px; }
+    .tos-grid-2 { grid-template-columns: 1fr; }
+    .tos-dark-grid { grid-template-columns: 1fr; }
+    .tos-def-head, .tos-def-row { grid-template-columns: 1fr; gap: 4px; }
+    .tos-def-term { font-weight: 700; }
+    .tos-footer { padding: 24px; }
+  }
+</style>
+
+<div class="tos-page">
+  <div class="tos-hero">
+    <h1>Terms of <em>Service</em></h1>
+    <p class="tos-hero-meta">Effective [EFFECTIVE_DATE] &nbsp;&middot;&nbsp; [DOMAIN]</p>
+    <div class="tos-pills">
+      <span class="tos-pill">Governed by [STATE] Law</span>
+      <span class="tos-pill">[MARKET SCOPE]</span>
+      <span class="tos-pill">[ENTITY]</span>
+      <span class="tos-pill">By using [DOMAIN] you agree to these terms</span>
+    </div>
+  </div>
+
+  <div class="tos-entity-strip">
+    <strong>Legal entity:</strong> [BRAND] is operated by <strong>[ENTITY]</strong>, <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a> &nbsp;&middot;&nbsp; <strong>Contact:</strong> <a href="mailto:[EMAIL]" style="color:inherit; text-decoration:underline;">[EMAIL]</a> &nbsp;&middot;&nbsp; <a href="tel:[PHONE_TEL]" style="color:inherit; text-decoration:underline;">[PHONE]</a> &nbsp;&middot;&nbsp; These Terms apply to all orders placed on <strong>[DOMAIN]</strong> by customers in [MARKET]. Your statutory rights under applicable law apply in addition to these Terms and take precedence where mandatory.
+  </div>
+
+  <div class="tos-layout">
+    <nav class="tos-nav" aria-label="Terms sections">
+      <p class="tos-nav-label">Contents</p>
+      <a href="#definitions"><span class="tos-nav-num">01</span> Definitions</a>
+      <a href="#company-info"><span class="tos-nav-num">02</span> Company Information</a>
+      <a href="#use-of-website"><span class="tos-nav-num">03</span> Use of Website</a>
+      <a href="#products-pricing"><span class="tos-nav-num">04</span> Products &amp; Pricing</a>
+      <a href="#orders-payment"><span class="tos-nav-num">05</span> Orders &amp; Payment</a>
+      <a href="#shipping-delivery"><span class="tos-nav-num">06</span> Shipping &amp; Delivery</a>
+      <a href="#returns-ip"><span class="tos-nav-num">07</span> Returns &amp; Intellectual Property</a>
+      <a href="#liability"><span class="tos-nav-num">08</span> Limitation of Liability</a>
+      <a href="#governing-law"><span class="tos-nav-num">09</span> Governing Law &amp; Disputes</a>
+    </nav>
+
+    <div class="tos-content">
+      <div class="tos-section" id="definitions">
+        <div class="tos-section-header"><span class="tos-section-tag">01</span><h2>Definitions</h2></div>
+        <p class="tos-lead">The following defined terms are used throughout these Terms of Service. Where the context requires, the singular includes the plural and vice versa. These Terms were last updated on [EFFECTIVE_DATE].</p>
+        <div class="tos-def-table">
+          <div class="tos-def-head"><span>Term</span><span>Definition</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Company&rdquo; / &ldquo;We&rdquo; / &ldquo;Us&rdquo;</span><span class="tos-def-meaning">[ENTITY], a [STATE] company duly registered in [STATE], with registered address at <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a>, operating the [BRAND] brand and website.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Website&rdquo;</span><span class="tos-def-meaning">The online store operated at [DOMAIN] and all associated subdomains, pages, features, and services accessible through that domain.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;User&rdquo; / &ldquo;Customer&rdquo; / &ldquo;You&rdquo;</span><span class="tos-def-meaning">Any individual or entity accessing the Website or placing an order, whether registered or browsing as a guest.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Order&rdquo;</span><span class="tos-def-meaning">A purchase transaction submitted by you through the Website, constituting an offer to enter into a contract of sale with us for one or more Products at the prices and on the terms displayed at checkout.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Products&rdquo;</span><span class="tos-def-meaning">The items, goods, and merchandise listed for sale on the Website, including all descriptions, images, and specifications as presented on their respective product pages.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Policy&rdquo;</span><span class="tos-def-meaning">Collectively, these Terms of Service together with our Privacy Policy, Shipping Policy, and Returns Policy, all of which form part of the agreement between you and us. In the event of conflict, these Terms of Service govern unless otherwise specified.</span></div>
+          <div class="tos-def-row"><span class="tos-def-term">&ldquo;Business Day&rdquo;</span><span class="tos-def-meaning">Any calendar day that is not a Saturday, Sunday, or a recognised public holiday in [MARKET], as applicable to the relevant activity.</span></div>
+        </div>
+        <div class="tos-info grey"><p class="tos-info-label" style="color:#111111;">Last updated</p><p>These Terms of Service were last reviewed and updated on <strong>[EFFECTIVE_DATE]</strong>. The version in force at the time you place an Order governs your contract with us. If you have a question, please contact us at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a></p></div>
+      </div>
+
+      <div class="tos-section" id="company-info">
+        <div class="tos-section-header"><span class="tos-section-tag">02</span><h2>Company Information</h2></div>
+        <p class="tos-lead">[BRAND] is the consumer-facing brand operated by [ENTITY]. All contracts of sale entered into through [DOMAIN] are with [ENTITY].</p>
+        <div class="tos-entity-card">
+          <p class="tos-entity-card-label">Legal entity</p>
+          <p class="tos-entity-card-name">[ENTITY]</p>
+          <p class="tos-entity-card-row">Address: <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a><br>Email: <a href="mailto:[EMAIL]" style="color:rgba(229,224,216,0.5); text-decoration:none;">[EMAIL]</a><br>Phone: <a href="tel:[PHONE_TEL]" style="color:rgba(229,224,216,0.5); text-decoration:none;">[PHONE]</a><br>Website: [DOMAIN]</p>
+        </div>
+        <p class="tos-body">[ENTITY] is duly organised and registered under the laws of [STATE]. All legal notices and formal correspondence should be directed to our registered address above or by email to <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a></p>
+        <div class="tos-grid-2">
+          <div class="tos-card grey"><p class="tos-card-label">Company structure</p><p class="tos-item" style="padding-left:0;">[Structure sentence — entity type, principal place of business, markets served, applicable law.]</p></div>
+          <div class="tos-card light"><p class="tos-card-label">Customer service</p><p class="tos-item" style="padding-left:0;">Our customer service team is available via email at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a> and by phone at <a href="tel:[PHONE_TEL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[PHONE]</a>. We aim to respond within 1&ndash;2 business days.</p></div>
+        </div>
+      </div>
+
+      <div class="tos-section" id="use-of-website">
+        <div class="tos-section-header"><span class="tos-section-tag">03</span><h2>Use of Website</h2></div>
+        <p class="tos-lead">By accessing [DOMAIN], you confirm that you are of legal age in your jurisdiction and that you agree to use the Website only for lawful purposes and in compliance with these Terms.</p>
+        <p class="tos-body">The Website is made available for personal, non-commercial use. You agree not to use it in any manner that could damage, disable, or impair it. We reserve the right to terminate or restrict access if you breach these Terms.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card green"><p class="tos-card-label">Permitted uses</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Browsing and purchasing Products for personal use</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Creating and managing a customer account with accurate information</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Submitting genuine product reviews and feedback</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Sharing links to product pages</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Contacting customer service for support</p>
+          </div>
+          <div class="tos-card red"><p class="tos-card-label">Prohibited uses</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Scraping, crawling, or automatically extracting data</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Unauthorized access to any server or system</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Posting harmful, offensive, or illegal content</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Impersonating any person or entity</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Sending spam through or using the Website</p>
+          </div>
+        </div>
+        <div class="tos-dark">
+          <p class="tos-dark-eyebrow">Intellectual property</p>
+          <h3>All Website content is owned by or licensed to [ENTITY]. Unauthorised reproduction is prohibited.</h3>
+          <p>All text, images, product photographs, logos, trademarks, design elements, and code on [DOMAIN] are the exclusive property of [ENTITY] or used under licence. All rights reserved.</p>
+          <div class="tos-dark-grid">
+            <div class="tos-dark-box"><p class="tos-dark-box-label">Copyright &copy;</p><p>All content &copy; [ENTITY]. You may not copy, republish, or distribute any material for commercial purposes without our written consent.</p></div>
+            <div class="tos-dark-box"><p class="tos-dark-box-label">Trademarks</p><p>The &ldquo;[BRAND]&rdquo; name, logo, and related marks are trademarks of [ENTITY]. Use without permission is prohibited.</p></div>
+          </div>
+          <div class="tos-alert"><p><strong>IP notice:</strong> If you believe content on [DOMAIN] infringes your rights, send a written notice to <a href="mailto:[EMAIL]" style="color:#fca5a5; text-decoration:none;">[EMAIL]</a> identifying the work, the infringing material, your contact information, a good-faith statement, and your signature.</p></div>
+        </div>
+      </div>
+
+      <div class="tos-section" id="products-pricing">
+        <div class="tos-section-header"><span class="tos-section-tag">04</span><h2>Products &amp; Pricing</h2></div>
+        <p class="tos-lead">We take care to ensure all product descriptions, images, and specifications on [DOMAIN] are accurate. However, we do not warrant that content is entirely error-free.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card grey"><p class="tos-card-label">Pricing &amp; currency</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> Prices are displayed in [CURRENCY] and shown at checkout before you complete your order</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> We may correct pricing errors prior to dispatch and will offer cancellation or correction</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> Prices will not change after your Order is accepted and confirmed</p>
+          </div>
+          <div class="tos-card light"><p class="tos-card-label">Availability &amp; quantities</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> All products are subject to availability</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> We may limit quantities per customer or order at our discretion</p>
+            <p class="tos-item"><span class="tos-icon bullet">&#8250;</span> If a product becomes unavailable after your Order, we will notify you and issue a full refund</p>
+          </div>
+        </div>
+        <div class="tos-info yellow"><p class="tos-info-label" style="color:#854d0e;">Pricing errors</p><p>If a product is listed at an obviously incorrect price due to error, [ENTITY] is not obligated to fulfil the Order at that price. We will notify you and offer the correct price or a full refund.</p></div>
+      </div>
+
+      <div class="tos-section" id="orders-payment">
+        <div class="tos-section-header"><span class="tos-section-tag">05</span><h2>Orders &amp; Payment</h2></div>
+        <p class="tos-lead">Placing an Order on [DOMAIN] constitutes an offer to purchase. A binding contract is formed when we send you an order confirmation email.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card grey"><p class="tos-card-label">When we may cancel your order</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Payment failure or declined card</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Product out of stock after your Order</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Significant pricing error identified</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Suspected fraudulent transaction</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Delivery not available to the address provided</p>
+          </div>
+          <div class="tos-card light"><p class="tos-card-label">Accepted payment methods</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> [PAYMENT METHOD 1]</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> [PAYMENT METHOD 2]</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> [PAYMENT METHOD 3]</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Any additional methods displayed at checkout</p>
+          </div>
+        </div>
+        <p class="tos-body">Payment is charged at checkout. Processing is handled securely through our payment processor. We do not store full card details. If we cancel an Order after payment, a full refund is issued within 5&ndash;10 business days.</p>
+      </div>
+
+      <div class="tos-section" id="shipping-delivery">
+        <div class="tos-section-header"><span class="tos-section-tag">06</span><h2>Shipping &amp; Delivery</h2></div>
+        <p class="tos-lead">Full shipping terms are set out in our Shipping Policy, which forms part of your agreement with us. Key terms are summarised below.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card grey"><p class="tos-card-label">Delivery timeframe</p><p class="tos-item" style="padding-left:0;">Estimated delivery is <strong>[DELIVERY WINDOW]</strong> from dispatch for most destinations. Timeframes are estimates only. We provide a tracking number once dispatched.</p></div>
+          <div class="tos-card light"><p class="tos-card-label">Passing of risk</p><p class="tos-item" style="padding-left:0;">Risk passes to you upon delivery. Title passes upon receipt of full payment. We are not responsible for goods lost or damaged after delivery is confirmed at your address.</p></div>
+        </div>
+        <div class="tos-info grey"><p class="tos-info-label" style="color:#111111;">Incorrect delivery address</p><p>You are responsible for providing an accurate delivery address. [ENTITY] is not liable for non-delivery arising from an incorrect or incomplete address. Address corrections must be submitted before dispatch.</p></div>
+      </div>
+
+      <div class="tos-section" id="returns-ip">
+        <div class="tos-section-header"><span class="tos-section-tag">07</span><h2>Returns &amp; Intellectual Property</h2></div>
+        <p class="tos-lead">Your return rights and the IP protections applicable to all Website content are set out here. Our full Returns Policy is incorporated by reference.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card green"><p class="tos-card-label">[RETURN WINDOW] return window</p><p class="tos-item" style="padding-left:0;">We offer a <strong>[RETURN WINDOW]</strong> from delivery. Products must be in original condition, unused, and in original packaging. Refunds are issued within 5&ndash;10 business days of receiving the item.</p></div>
+          <div class="tos-card light"><p class="tos-card-label">How to initiate a return</p><p class="tos-item" style="padding-left:0;">Contact us at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a> with your order number within the return window. We will provide instructions and, where applicable, a return label.</p></div>
+        </div>
+        <p class="tos-body">Nothing in our Returns Policy or these Terms limits any mandatory statutory right you have under applicable law.</p>
+      </div>
+
+      <div class="tos-section" id="liability">
+        <div class="tos-section-header"><span class="tos-section-tag">08</span><h2>Limitation of Liability &amp; Disclaimers</h2></div>
+        <p class="tos-lead">The Website and its contents are provided &ldquo;as is&rdquo; without warranties of any kind, to the fullest extent permitted by applicable law. Nothing excludes liability for death or personal injury caused by our negligence, fraud, or any liability that cannot lawfully be excluded.</p>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card red"><p class="tos-card-label">We are not liable for</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Indirect, incidental, special, or consequential damages</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Loss of profits, revenue, data, or goodwill</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Delays caused by carriers or force majeure</p>
+            <p class="tos-item"><span class="tos-icon red">&#10007;</span> Non-delivery from an incorrect address you provided</p>
+          </div>
+          <div class="tos-card green"><p class="tos-card-label">These exclusions do not affect</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Your mandatory statutory consumer rights</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Liability for death or personal injury from our negligence</p>
+            <p class="tos-item"><span class="tos-icon green">&#10003;</span> Liability for fraud or fraudulent misrepresentation</p>
+          </div>
+        </div>
+        <div class="tos-dark" style="margin-bottom:16px;">
+          <p class="tos-dark-eyebrow">Maximum liability cap</p>
+          <h3>Our total aggregate liability is capped at the value of the Order giving rise to the claim.</h3>
+          <p>To the fullest extent permitted by law, our total aggregate liability in connection with any single Order shall not exceed the total purchase price paid for the Products to which the claim relates. This cap does not apply to claims that cannot be limited under mandatory law.</p>
+        </div>
+      </div>
+
+      <div class="tos-section" id="governing-law">
+        <div class="tos-section-header"><span class="tos-section-tag">09</span><h2>Governing Law &amp; Dispute Resolution</h2></div>
+        <p class="tos-lead">These Terms are governed by and construed in accordance with the laws of [STATE], without regard to conflict of laws principles. This does not override mandatory consumer protection rights you hold under applicable law.</p>
+        <div class="tos-dark" style="margin-bottom:16px;">
+          <p class="tos-dark-eyebrow">Jurisdiction &amp; governing law</p>
+          <h3>[STATE] law governs these Terms.</h3>
+          <p>Any dispute arising out of these Terms or any Order shall be subject to the exclusive jurisdiction of the courts of [CITY], [STATE], except as otherwise required by mandatory consumer protection law.</p>
+        </div>
+        <div class="tos-grid-2" style="margin-bottom:20px;">
+          <div class="tos-card grey"><p class="tos-card-label">Contact us first</p><p class="tos-item" style="padding-left:0;">Before escalating any dispute, please contact us at <a href="mailto:[EMAIL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[EMAIL]</a> or call <a href="tel:[PHONE_TEL]" style="color:#111111; font-weight:600; text-decoration:none; border-bottom:1px solid #111111;">[PHONE]</a>. We resolve most issues within 3&ndash;5 business days when given the chance.</p></div>
+          <div class="tos-card light"><p class="tos-card-label">Class action waiver</p><p class="tos-item" style="padding-left:0;">To the fullest extent permitted by law, disputes will be conducted only on an individual basis and not in a class or representative action. Not applicable where prohibited by mandatory law.</p></div>
+        </div>
+        <div class="tos-info grey" style="margin-bottom:16px;"><p class="tos-info-label" style="color:#111111;">Changes to these Terms</p><p>We may update these Terms from time to time. Where we make material changes, we will provide at least <strong>30 days&rsquo; notice</strong> by posting a notice on the [DOMAIN] homepage or emailing registered customers. The version in force when you place an Order governs your contract.</p></div>
+      </div>
+
+      <div class="tos-contact">
+        <h3>Questions about these Terms?</h3>
+        <p>Contact our customer service team and we will respond within 1&ndash;2 business days.</p>
+        <a href="mailto:[EMAIL]" class="tos-contact-btn">[EMAIL]</a>
+        <p class="tos-fine-print">These Terms of Service apply to all orders placed on [DOMAIN]. Effective from [EFFECTIVE_DATE]. Your statutory rights under applicable law are not affected. [BRAND] is operated by [ENTITY], <a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a> &nbsp;&middot;&nbsp; <a href="tel:[PHONE_TEL]" style="color:inherit; text-decoration:underline;">[PHONE]</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tos-footer">
+    <p style="font-size:12px; font-weight:600; color:#E5E0D8;">&copy; [YEAR] [BRAND], [ENTITY]</p>
+    <p style="font-size:11.5px; color:rgba(229,224,216,0.55);"><a href="[MAPS_URL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[ADDRESS]</a></p>
+    <p style="font-size:11.5px; color:rgba(229,224,216,0.4);"><a href="tel:[PHONE_TEL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">Tel: [PHONE]</a> &nbsp;&middot;&nbsp; <a href="mailto:[EMAIL]" style="color:inherit; text-decoration:underline; text-underline-offset:2px;">[EMAIL]</a> &nbsp;&middot;&nbsp; [DOMAIN]</p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('.tos-nav a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      e.preventDefault();
+      var target = document.querySelector(this.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+  var sections = document.querySelectorAll('.tos-section');
+  var navLinks = document.querySelectorAll('.tos-nav a');
+  window.addEventListener('scroll', function() {
+    var scrollY = window.scrollY + 80;
+    sections.forEach(function(section) {
+      if (section.offsetTop <= scrollY && section.offsetTop + section.offsetHeight > scrollY) {
+        navLinks.forEach(function(l) { l.classList.remove('active'); });
+        var active = document.querySelector('.tos-nav a[href="#' + section.id + '"]');
+        if (active) active.classList.add('active');
+      }
+    });
+  });
+</script>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP — Financial Handover to Buyer</title>
+<style>
+ :root{--ink:#12181f;--paper:#f6f5f1;--panel:#fff;--line:#dcdad2;--muted:#6a7078;--navy:#1f3a5f;
+  --am:#1f3a5f;--ambg:#e7edf4;--amln:#4a6a92;
+  --sc:#0f6e56;--scbg:#e1f5ee;--scln:#1d9e75;
+  --price:#854f0b;--pricebg:#faeeda;--priceln:#ba7517;
+  --live:#3b6d11;--livebg:#eaf3de;--liveln:#639922;
+  --auto:#185fa5;--autobg:#e6f1fb;--autoln:#378add;
+  --red:#a32d2d;--redbg:#fcebeb;--redln:#e24b4a;
+  --neu:#5f5e5a;--neubg:#f1efe8;--neuln:#b4b2a9;
+  --mono:'SFMono-Regular',ui-monospace,'Consolas',monospace;--sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+ *{box-sizing:border-box}
+ html{background:var(--paper)}
+ body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.5;padding:0 16px 70px;min-height:100%}
+ .wrap{max-width:960px;margin:0 auto}
+ header.top{padding:24px 0 14px;border-bottom:2px solid var(--ink)}
+ .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+ h1{font-size:27px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}h1 .accent{color:var(--navy)}
+ .sub{color:var(--muted);font-size:14px;margin:8px 0 0;max-width:720px}
+ .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+ @media(max-width:720px){.principles{grid-template-columns:1fr}}
+ .prin{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+ .prin .h{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--navy);font-weight:700;margin-bottom:5px}
+ .prin .t{font-size:13.5px}.prin b{color:var(--am)}
+ section{margin-top:32px}
+ .sh{display:flex;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:6px}
+ .sh .n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--navy);background:var(--ambg);border-radius:6px;padding:3px 9px}
+ .sh h2{font-size:19px;margin:0;font-weight:700;letter-spacing:-.01em}
+ .sh .who{margin-left:auto;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+ .sdesc{font-size:13.5px;color:var(--muted);margin:8px 0 16px}
+ .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ @media(max-width:640px){.cards{grid-template-columns:1fr}}
+ .card{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+ .card .ch{padding:10px 15px;font-weight:700;font-size:14px;color:#fff;background:var(--am)}
+ .card .cb{padding:12px 15px;font-size:13px}
+ .card .cb b{color:var(--ink)}
+ .card .cb .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:8px 0 3px}
+ .card .cb ul{margin:4px 0;padding-left:17px}.card .cb li{margin:3px 0}
+ table{width:100%;border-collapse:collapse;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:13px;margin-top:6px}
+ th{background:var(--ambg);text-align:left;padding:9px 13px;font-family:var(--mono);font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--navy);font-weight:700}
+ td{padding:9px 13px;border-top:1px solid var(--line);vertical-align:top}
+ td b{color:var(--ink)}
+ .steps{display:flex;flex-direction:column;gap:0}
+ .stp{display:flex;gap:14px;align-items:flex-start;padding-bottom:6px}
+ .stpn{flex:0 0 26px;text-align:center}
+ .stpn .dot{width:26px;height:26px;border-radius:50%;background:var(--am);color:#fff;font-family:var(--mono);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+ .stpn .ln{width:2px;flex:1;background:var(--line);margin:3px auto 0;min-height:14px}
+ .stp:last-child .ln{display:none}
+ .stpc{flex:1;border-radius:11px;padding:12px 15px;border:1px solid var(--line);background:var(--panel);margin-bottom:8px}
+ .stpc .t{font-size:14.5px;font-weight:600}
+ .stpc .d{font-size:13px;color:var(--ink);margin-top:4px}
+ .decision{background:var(--neubg);border:1px solid var(--neuln);border-radius:12px;padding:12px 15px;text-align:center;font-weight:600;font-size:14px;margin-top:12px}
+ .decision .dl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:4px}
+ .branches{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+ @media(max-width:640px){.branches{grid-template-columns:1fr}}
+ .branch{border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+ .branch .cond{padding:9px 13px;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#fff}
+ .branch.b1 .cond{background:var(--live)}
+ .branch.b2 .cond{background:var(--auto)}
+ .branch .act{padding:11px 13px;font-size:12.5px}.branch .act b{color:var(--ink)}
+ .check{margin-top:12px;border:1px dashed var(--neuln);background:#faf9f5;border-radius:10px;padding:10px 14px;font-size:12.5px}
+ .check .cl{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-right:8px}
+ .check .ok{color:var(--live);font-weight:700}.check .no{color:var(--red);font-weight:700}
+ .warn{background:var(--redbg);border:1px solid var(--redln);border-radius:10px;padding:11px 14px;font-size:12.5px;margin-top:12px}
+ .warn b{color:var(--red)}
+ .note{background:var(--autobg);border:1px solid var(--autoln);border-radius:10px;padding:11px 14px;font-size:12.5px;margin-top:12px}
+ .note b{color:var(--auto)}
+ footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:center}
+ @media print{html,body{background:var(--paper) !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{padding:12mm}section{break-inside:avoid}}
+</style></head><body><div class="wrap">
+ <header class="top">
+  <p class="eyebrow">Ecomvest · Asset Management · SOP</p>
+  <h1>Financial handover <span class="accent">to buyer</span></h1>
+  <p class="sub">When we sell a store, we manage it for the buyer for 30 days. This SOP covers the financial handover at the end of that window — what the buyer must have ready, how payouts cut over, and the steps we run to hand financial control across cleanly.</p>
+  <div class="principles">
+   <div class="prin"><div class="h">Clean cut-over</div><div class="t">We record the <b>first order number under the buyer's ownership</b> — the exact line between our financial management and theirs.</div></div>
+   <div class="prin"><div class="h">Buyer must be ready</div><div class="t">Entity, bank account, card and payment processors must be <b>set up before day 30</b>, or the handover can't complete.</div></div>
+   <div class="prin"><div class="h">Reconcile & report</div><div class="t">We reconcile all payments during our management and share <b>profits, invoices and details</b> before handing over.</div></div>
+  </div>
+ </header>
+
+ <!-- BUYER PREREQS -->
+ <section>
+  <div class="sh"><span class="n">1</span><h2>What the buyer must have ready</h2><span class="who">Buyer · Asset Management verifies</span></div>
+  <p class="sdesc">Before we can complete the financial handover, the buyer needs their financial infrastructure in place. Use the buyer-readiness checklist to confirm.</p>
+  <div class="cards">
+   <div class="card"><div class="ch">1 · Entity</div><div class="cb">Register the operating entity:
+    <ul><li><b>US</b> — Doola</li><li><b>Hong Kong</b> — Sleek</li><li><b>UAE</b> — any freezone</li></ul></div></div>
+   <div class="card"><div class="ch">2 · Bank account</div><div class="cb">Open <b>after</b> receiving the entity documents (for US: after the EIN):
+    <ul><li><b>Doola US</b> → Mercury or Revolut</li><li><b>Sleek HK</b> → Airwallex or Payoneer</li><li><b>UAE freezone</b> → Wio Bank or Mashreq Neo</li></ul></div></div>
+   <div class="card"><div class="ch">3 · Card & cash buffer</div><div class="cb">
+    <ul><li>A business <b>credit/debit card</b> ready (for Shopify, ads & app billing)</li><li>Enough <b>cash to sustain the first 7–14 days</b> post-handover, while waiting for the first payouts to land</li></ul></div></div>
+   <div class="card"><div class="ch">4 · Payment processors</div><div class="cb">Set up whichever the store needs:
+    <ul><li><b>PayPal</b> → external PayPal account (see PayPal SOP)</li><li><b>Stripe</b> → Stripe account</li><li><b>Airwallex</b> → Airwallex account for processing</li></ul></div></div>
+  </div>
+  <div class="warn"><b>Order matters:</b> the bank account can only be opened after the entity documents are issued (US: after the EIN). Start the entity registration early so nothing blocks the day-30 handover.</div>
+ </section>
+
+ <!-- PAYOUT CUTOVER -->
+ <section>
+  <div class="sh"><span class="n">2</span><h2>How payouts cut over</h2><span class="who">Finance · Asset Management</span></div>
+  <p class="sdesc">During our 30-day management we receive payouts on the buyer's behalf. The cut-over point is the <b>first order number under the buyer's ownership</b>, set when we change the entity during the handover. From that order onward the store operates under the buyer's financial management; everything up to it stays under ours, and our finance team reconciles it <b>after</b> the cut-over (customer payments, supplier payments, ad payments, misc fees) and shares the profits, invoices and details with the buyer.</p>
+  <div class="decision"><div class="dl">Decision · which payment setup does the buyer run?</div>How does the buyer take payments after handover?</div>
+  <div class="branches">
+   <div class="branch b1"><div class="cond">Shopify Payments (as we did)</div><div class="act">We add the buyer's entity as a <b>separate entity</b> in Shopify. The first order under their financial management flows <b>directly to their bank account</b>. First Shopify Payments payout usually takes <b>~7 days</b> — hence the cash buffer.</div></div>
+   <div class="branch b2"><div class="cond">Alternative processor (Stripe / Airwallex / other)</div><div class="act">We still record the first order number under their management. The cut-off is clean because we are <b>not linked to their external processor</b> — their payments flow to them from the start.</div></div>
+  </div>
+  <div class="check"><span class="cl">Check · Finance</span>Cut-over order number <span class="ok">recorded at execution</span>, then all pre-cut-over payments reconciled and shared with the buyer. <span class="no">✗</span> reconciliation open → settle and send the final statement to close out.</div>
+  <div class="note"><b>Payment methods by market:</b> depending on the buyer's country of incorporation and the markets the store sells in, specific payment methods need to be set up (e.g. local methods like BLIK, iDEAL). Refer to the <b>Payment Gateway Map</b> and <b>Payment Coverage Planner</b> SOPs to choose the right gateway + methods per entity and market.</div>
+ </section>
+
+ <!-- HANDOVER STEPS -->
+ <section>
+  <div class="sh"><span class="n">3</span><h2>What happens during the financial handover</h2><span class="who">Asset Management · Finance</span></div>
+  <p class="sdesc">Once the buyer is ready and reconciliation is done, we run these steps to transfer financial control.</p>
+  <div class="steps">
+   <div class="stp"><div class="stpn"><div class="dot">1</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Change the entity in Shopify</div><div class="d">Swap our entity for the buyer's — this creates the clean payout separation and sets the first-order cut-over.</div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">2</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Connect the buyer's payment provider</div><div class="d">Shopify Payments, Stripe, Airwallex, PayPal or others — per what the buyer set up.</div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">3</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Change the Shopify billing card</div><div class="d">Switch Shopify plan billing (and any associated apps) to the buyer's card.</div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">4</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Change billing on marketing platforms</div><div class="d">Update the card & details on Google Ads, Facebook Ads and others (e.g. Klaviyo). Advertiser verification may trigger — the buyer should have their <b>company incorporation document and ID ready</b>.</div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">5</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Set up supplier payment</div><div class="d">Confirm how the buyer pays the supplier going forward, by supplier type:
+     <ul style="margin:6px 0 0;padding-left:17px">
+      <li><b>CJ Dropshipping / Service Point</b> — payment in advance by wire transfer or card</li>
+      <li><b>DayOne</b> — payment in advance by wire transfer</li>
+      <li><b>Private agent</b> — payment terms must apply (weekly, biweekly or monthly)</li>
+     </ul></div></div></div>
+   <div class="stp"><div class="stpn"><div class="dot">6</div><div class="ln"></div></div>
+    <div class="stpc"><div class="t">Change entity details in website footer & policies</div><div class="d">Update the buyer's company name, address, contact & legal details everywhere on the site — footer, policy pages and contact page.</div></div></div>
+  </div>
+  <div class="note"><b>Advertiser verification:</b> changing billing/ownership on ad platforms can trigger verification. Have the buyer's incorporation docs and ID on hand so it doesn't stall live campaigns.</div>
+  <div class="check"><span class="cl">Check · AM</span>Entity swapped, payment provider live, all billing on the buyer's card, and verification cleared. <span class="ok">Buyer now has full financial control</span>. <span class="no">✗</span> any billing still on our card → fix before closing the handover.</div>
+ </section>
+
+ <footer>Ecomvest asset-management · financial handover to buyer · buyer ready by day 30 · clean first-order cut-over · reconcile, report, transfer.</footer>
+</div></body></html>
